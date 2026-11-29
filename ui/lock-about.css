@@ -61,3 +61,5 @@
 #settings .about-tray-note { margin: 14px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 :root[data-theme=light] #settings kbd { background: rgba(255,255,255,.6); border-color: rgba(0,0,0,.09); }
 @media(max-height:600px) { #vault-lock { padding-block: 48px 64px; } #vault-lock #locked-quit { bottom: 16px; } }
+.lock-language{position:absolute;top:12px;left:20px;z-index:3;width:165px;-webkit-app-region:no-drag;font-size:12px}
+.lock-language .custom-select-trigger{min-height:30px;background:rgba(24,26,31,.5);color:#E2E5E9}

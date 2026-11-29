@@ -1,96 +1,108 @@
-# WWW Note
+﻿# WWW Note
 
-*Минималистичный локальный десктоп-редактор для книг, заметок и спокойного письма в стиле матового графита.*
+[English](README.md) | [Russian](README.ru.md)
 
-Папки, главы и длинные тексты - в одном спокойном рабочем пространстве. Приложение работает локально на Windows и остаётся под рукой в системном трее.
+*A minimal, local desktop editor for books, notes, and focused writing, with a calm matte graphite interface.*
 
-## Скриншоты
+Organize folders, chapters, and long-form writing in one quiet workspace. WWW Note runs locally on Windows and stays within reach in the system tray.
 
-### Главный экран
+## Screenshots
 
-![Главный экран](docs/screenshots/editor.jfif)
+### Editor
 
-### Настройки внешнего вида
+![Editor](docs/screenshots/en/editor.png)
 
-![Настройки внешнего вида](docs/screenshots/appearance.jfif)
+### Appearance
 
-### Экран блокировки
+![Appearance settings](docs/screenshots/en/appearance.png)
 
-![Экран блокировки](docs/screenshots/lockscreen.jfif)
+### Lock screen
 
-### О приложении
+![Lock screen](docs/screenshots/en/lockscreen.png)
 
-![О приложении](docs/screenshots/www_sc2.png)
+### About and shortcuts
 
-## Ключевые особенности
+![About WWW Note](docs/screenshots/en/about.png)
 
-- **Локальность и приватность:** все тексты хранятся исключительно на компьютере пользователя, без облаков и телеметрии.
-- **Защита доступа:** экран блокировки по PIN-коду, быстрая блокировка и защита локального пространства. При включённой защите база шифруется AES-256-GCM.
-- **Атмосфера и кастомизация:** тёмная графитовая и светлая бумажная темы, собственное фоновое изображение, гибкая настройка размытия, затемнения и полупрозрачности левой панели.
-- **Фокус на тексте:** чистый лист без визуального шума, режим фокуса, структура папок и глав, живой счётчик слов, символов и времени чтения.
-- **Быстрая работа с клавиатуры:** глобальная быстрая запись из любого окна (`Ctrl + Shift + Space`), мгновенный поиск по документам и проектам, работа в системном трее.
-- **Работа с большими текстами:** Markdown-шорткаты, оглавление, изображения, история версий и экспорт документов или целой книги в Markdown, TXT и PDF.
-- **Резервные копии:** локальные бэкапы и восстановление базы в отдельную папку.
+## Features
 
-### Полезные сочетания клавиш
+- **Local and private:** your writing stays on your computer. No cloud account or telemetry.
+- **English and Russian:** choose English, Russian, or System default in Appearance. You can also switch languages on the lock screen. Language changes preserve your document content.
+- **Protected workspace:** PIN unlock, quick locking, configurable auto-lock, and AES-256-GCM encryption when protection is enabled.
+- **Your atmosphere:** graphite and warm paper themes, custom background images, blur, dimming, sidebar transparency, and custom colors.
+- **Focused writing:** a clean page, focus and typewriter modes, paragraph focus, nested folders and chapters, word goals, and live word, character, and reading-time statistics.
+- **Keyboard-first:** global quick capture from any app, document and project search, a command palette, and system tray access.
+- **Rich text and images:** Markdown shortcuts, an outline, plain-text paste, image cropping and resizing, and global or per-document typography.
+- **Version history and exports:** manual and automatic snapshots, local backups, and document or whole-book export to Markdown, TXT, and PDF.
 
-| Действие | Сочетание |
+## Keyboard shortcuts
+
+| Action | Shortcut |
 | --- | --- |
-| Быстрый вызов из любого окна | `Ctrl + Shift + Space` |
-| Показать или скрыть папки и главы | `Ctrl + Tab` |
-| Быстрый переход и команды | `Ctrl + K` |
-| Поиск в документе | `Ctrl + F` |
-| Поиск по проектам | `Ctrl + Shift + F` |
-| Вставить без форматирования | `Ctrl + Shift + V` |
-| Заблокировать защищённую базу | `Ctrl + L` |
+| Open from any app | `Ctrl + Shift + Space` |
+| Show or hide folders and chapters | `Ctrl + Tab` |
+| Command palette | `Ctrl + K` |
+| Find in document | `Ctrl + F` |
+| Search projects | `Ctrl + Shift + F` |
+| Paste without formatting | `Ctrl + Shift + V` |
+| Lock a protected database | `Ctrl + L` |
 
-## Скачивание и установка
+## Download and installation
 
-Готовые версии для **Windows x64** ищите во вкладке **Releases** репозитория:
+Windows x64 builds are available in [GitHub Releases](https://github.com/Top1Designer/WWW-Note/releases). The project is also mirrored on [GitFlic](https://gitflic.ru/project/xf1esta/www-note).
 
-- `WWW Note-<версия>-x64-Setup.exe` - установщик с выбором папки установки и созданием ярлыков.
-- `WWW Note-<версия>-x64-Portable.exe` - портативная версия, запускается двойным кликом без установки.
+- `WWW Note-<version>-x64-Setup.exe` installs the app with a choice of installation folder and shortcuts.
+- `WWW Note-<version>-x64-Portable.exe` runs without installation.
 
-Для запуска готовой версии не нужны Node.js или .NET. Закрытие окна сворачивает приложение в трей; для полного выхода используйте меню трея или «О приложении» → «Завершить WWW Note».
+Packaged builds do not require Node.js or .NET. Closing the window minimizes the app to the system tray. To quit, use the tray menu or **About > Quit WWW Note**. Fully quit the running version before updating.
 
-Portable переносит исполняемый файл; база хранится отдельно в локальной папке пользователя. При обновлении сначала полностью завершите запущенное приложение.
+Portable means a standalone executable; the database is stored separately in your local user folder.
 
-## Сборка из исходников
+## Languages
 
-Стек: **Electron · JavaScript · HTML/CSS · Tiptap · Lucide**. Для разработки используйте Windows x64, Node.js 24 LTS и npm.
+Open **Appearance > App language** and choose **English**, **Russian**, or **System default**. System mode uses Russian for Russian-language systems and English elsewhere. Both editor windows save their changes before reloading. Your writing, folder names, and document titles are never translated automatically.
+
+## Build from source
+
+Stack: **Electron, JavaScript, HTML/CSS, Tiptap, Lucide**. Use Windows x64, Node.js 24 LTS, and npm.
 
 ```bash
 npm install
 npm start
 ```
 
-Сборка интерфейса и проверка логики:
+Build the interface and run the unit checks:
 
 ```bash
 npm run build
 npm test
 ```
 
-Проверка вставки чистого текста в запущенном редакторе:
+Run the language and plain-text paste UI checks:
 
 ```bash
+npm run test:localization
 npm run test:plain-paste
 ```
 
-Создание установщика и portable для Windows x64 одной командой:
+Create both Windows x64 packages:
 
 ```bash
 npm run package:windows
 ```
 
-Оба `.exe` появятся в `release/windows/`. Для сборки только portable выполните `npm run package:portable`.
+The installer and portable executable are written to `release/windows/`. For a portable-only build, use `npm run package:portable`.
 
-### Данные и оформление по умолчанию
+If your npm configuration disables dependency install scripts and Electron is missing its binary, run `node node_modules/electron/install.js` before launching or packaging.
 
-В репозиторий входит стартовое оформление: `assets/default-appearance.json` и `assets/default-background.png`. Оно применяется только к новой базе; существующие пользовательские настройки сохраняются. Пароли, документы и история в стартовый пресет не входят.
+### Data and starter appearance
 
-Локальные базы, бэкапы, загруженные пользовательские фоны, зависимости и результаты сборки исключены через `.gitignore`. Для изолированного профиля разработки задайте переменную окружения `FIESTA_NOTES_HOME` с путём к отдельной папке.
+`assets/default-appearance.json` and `assets/default-background.png` contain the public starter appearance. The preset applies only to a new database. Existing preferences are preserved; personal documents, history, and credentials are not part of the preset.
 
-## Лицензия
+Local databases, backups, uploaded wallpapers, dependencies, and build output are excluded by `.gitignore`. Set `FIESTA_NOTES_HOME` to a separate folder for an isolated development profile. This legacy environment variable and existing storage paths remain stable for compatibility.
 
-Исходный код распространяется под лицензией [MIT](LICENSE). Лицензии сторонних зависимостей сохраняются за их авторами.
+See [Architecture](docs/ARCHITECTURE.md) and [Localization](docs/LOCALIZATION.md) for implementation details.
+
+## License
+
+Source code is licensed under the [MIT License](LICENSE). Third-party dependencies retain their original licenses.

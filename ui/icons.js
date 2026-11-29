@@ -1,3 +1,4 @@
+import {t,lt,locale} from './localization.js';
 import {
   createElement, FileText, Star, Archive, RotateCcw, Trash2, Search, Settings,
   Image as ImageIcon, List, ListOrdered, ListTodo, Quote, Undo2, Redo2, Code,
@@ -22,7 +23,7 @@ const icons = {
   rename: Pencil, newDocument: FilePlus, lock: LockKeyhole, lockSimple: Lock, hardDrive: HardDrive, power: Power, logOut: LogOut, restoreWindow: Copy, link: Link, check: Check, appearance: SunMoon,
 };
 export function createIcon(name, size = 16) {
-  if (!icons[name]) throw new Error('Неизвестная иконка: ' + name);
+  if (!icons[name]) throw new Error(t('Неизвестная иконка: ') + name);
   return createElement(icons[name], { width: size, height: size, 'stroke-width': 1.5, class: 'lucide-icon', 'data-icon': name, 'aria-hidden': 'true', focusable: 'false' });
 }
 export const icon = (name, size = 16) => createIcon(name, size).outerHTML;

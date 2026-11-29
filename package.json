@@ -1,10 +1,11 @@
 {
   "name": "www-note",
-  "version": "5.5.2",
-  "description": "Локальное пространство для мыслей",
+  "version": "5.6.0",
+  "description": "A private local editor for books, notes, and focused writing",
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {
+    "test:localization": "npm run build && node tests/localization.cjs",
     "test:plain-paste": "npm run build && node tests/plain-text-paste.cjs",
     "build": "node scripts/build.mjs",
     "start": "npm run build && electron .",

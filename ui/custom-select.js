@@ -1,3 +1,4 @@
+import {t,lt,locale} from './localization.js';
 import { icon } from './icons.js';
 
 let sequence=0;
@@ -32,8 +33,8 @@ export class CustomSelect extends HTMLElement {
   focus(options){this.trigger?.focus(options);}
   refresh(){
     if(!this.trigger)return;
-    const selected=this.options.find(option=>option.value===this.value);this.caption.textContent=selected?.textContent||'Выбрать';
-    this.trigger.disabled=this.disabled;this.trigger.setAttribute('aria-label',this.getAttribute('aria-label')||[...(this.closest('label')?.childNodes||[])].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent.trim()).join(' ')||'Выбрать значение');
+    const selected=this.options.find(option=>option.value===this.value);this.caption.textContent=selected?.textContent||t('Выбрать');
+    this.trigger.disabled=this.disabled;this.trigger.setAttribute('aria-label',this.getAttribute('aria-label')||[...(this.closest('label')?.childNodes||[])].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent.trim()).join(' ')||t('Выбрать значение'));
     if(this.disabled)this.close(false);else if(!this.list.hidden)this.render();
   }
   render(){
@@ -58,7 +59,7 @@ export class CustomSelect extends HTMLElement {
   }
   open(){
     if(this.disabled||!this.options.length)return;CustomSelect.opened?.close(false);CustomSelect.opened=this;
-    (this.closest('dialog')||document.querySelector('.app-shell')||document.body).append(this.list);this.list.hidden=false;this.activeValue=this.value;this.render();this.list.showPopover();this.trigger.setAttribute('aria-expanded','true');this.position();
+    (this.closest('dialog,#vault-lock')||document.querySelector('.app-shell')||document.body).append(this.list);this.list.hidden=false;this.activeValue=this.value;this.render();this.list.showPopover();this.trigger.setAttribute('aria-expanded','true');this.position();
     this.revealActive();
   }
   close(restore=false){if(!this.list)return;try{if(this.list.matches(':popover-open'))this.list.hidePopover();}catch{}this.list.hidden=true;this.trigger.setAttribute('aria-expanded','false');this.trigger.removeAttribute('aria-activedescendant');if(CustomSelect.opened===this)CustomSelect.opened=null;if(restore)this.focus();}

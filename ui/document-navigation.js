@@ -1,3 +1,4 @@
+import {t,lt,locale} from './localization.js';
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
@@ -55,7 +56,7 @@ export function setupDocumentNavigation(editor, { quick, showProjects, exitFocus
   const getSearch = () => searchKey.getState(editor.state);
   function syncSearch() {
     const state = getSearch(); if (!state) return;
-    count.textContent = state.matches.length ? `${state.active + 1} / ${state.matches.length}` : input.value ? 'Не найдено' : '0 / 0';
+    count.textContent = state.matches.length ? `${state.active + 1} / ${state.matches.length}` : input.value ? t('Не найдено') : '0 / 0';
     for (const button of findBar.querySelectorAll('[data-find-direction]')) button.disabled = !state.matches.length;
   }
   function setQuery() { editor.view.dispatch(editor.state.tr.setMeta(searchKey, { query: input.value })); syncSearch(); }
@@ -84,7 +85,7 @@ export function setupDocumentNavigation(editor, { quick, showProjects, exitFocus
   function renderOutline() {
     clearTimeout(outlineTimer); if (!outlineOpen) return;
     const headings = [];
-    if (available) editor.state.doc.descendants((node, position) => { if (node.type.name === 'heading' && node.attrs.level <= 3) headings.push({ text: node.textContent || 'Без названия', level: node.attrs.level, position }); });
+    if (available) editor.state.doc.descendants((node, position) => { if (node.type.name === 'heading' && node.attrs.level <= 3) headings.push({ text: node.textContent || t('Без названия'), level: node.attrs.level, position }); });
     outlineList.replaceChildren();
     document.querySelector('#outline-empty').hidden = headings.length > 0;
     for (const heading of headings) {

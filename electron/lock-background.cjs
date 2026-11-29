@@ -1,3 +1,4 @@
+const {t,lt,locale}=require('./localization.cjs');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const vaultId=folder=>digest(path.resolve(folder).toLowerCase());
@@ -28,7 +29,7 @@ function readCache(file,folder){
 function updateCache(file,folder,source,nativeImage){
   if(!source){fs.rmSync(file,{force:true});return null;}
   const fingerprint=digest(source),previous=readCache(file,folder);if(previous?.fingerprint===fingerprint)return previous.image;
-  let image=nativeImage.createFromDataURL(source);if(image.isEmpty())throw new Error('Не удалось подготовить фон блокировки.');const size=image.getSize(),scale=Math.min(1,1280/Math.max(size.width,size.height));
+  let image=nativeImage.createFromDataURL(source);if(image.isEmpty())throw new Error(t('Не удалось подготовить фон блокировки.'));const size=image.getSize(),scale=Math.min(1,1280/Math.max(size.width,size.height));
   if(scale<1)image=image.resize({width:Math.max(1,Math.round(size.width*scale)),height:Math.max(1,Math.round(size.height*scale)),quality:'best'});
   const {width,height}=image.getSize(),pixels=blurBitmap(image.toBitmap(),width,height),preview=nativeImage.createFromBitmap(pixels,{width,height}),data='data:image/jpeg;base64,'+preview.toJPEG(82).toString('base64');
   const temp=file+'.tmp';fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(temp,JSON.stringify({vault:vaultId(folder),fingerprint,image:data}));fs.renameSync(temp,file);return data;

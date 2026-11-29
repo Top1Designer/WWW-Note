@@ -1,15 +1,16 @@
+import {t,lt,locale} from './localization.js';
 import {version} from '../package.json';
 
 const shortcuts=[
-  ['Папки и главы',[['Ctrl','Tab']]],
-  ['Быстрый вызов из любого окна',[['Ctrl','Shift','Space']]],
-  ['Сохранить быструю запись',[['Ctrl','Enter']]],
-  ['Поиск в документе',[['Ctrl','F']]],
-  ['Поиск по проектам',[['Ctrl','Shift','F']]],
-  ['Режим Zen',[['Ctrl','Shift','\\']]],
-  ['Жирный / курсив / подчёркивание',[['Ctrl','B'],['Ctrl','I'],['Ctrl','U']]],
-  ['Вставить изображение',[['Ctrl','V']]],
-  ['Вставить без форматирования',[['Ctrl','Shift','V']]],
+  [t('Папки и главы'),[['Ctrl','Tab']]],
+  [t('Быстрый вызов из любого окна'),[['Ctrl','Shift','Space']]],
+  [t('Сохранить быструю запись'),[['Ctrl','Enter']]],
+  [t('Поиск в документе'),[['Ctrl','F']]],
+  [t('Поиск по проектам'),[['Ctrl','Shift','F']]],
+  [t('Режим Zen'),[['Ctrl','Shift','\\']]],
+  [t('Жирный / курсив / подчёркивание'),[['Ctrl','B'],['Ctrl','I'],['Ctrl','U']]],
+  [t('Вставить изображение'),[['Ctrl','V']]],
+  [t('Вставить без форматирования'),[['Ctrl','Shift','V']]],
 ];
 
 export function setupAbout(api,{getState,notify}){
@@ -23,7 +24,7 @@ export function setupAbout(api,{getState,notify}){
   }
   const dialog=document.querySelector('#settings');
   document.querySelector('#settings-button').onclick=()=>{
-    const active=!!getState()?.hotkeyAvailable,status=document.querySelector('#hotkey-state');status.dataset.active=String(active);status.querySelector('.hotkey-copy').textContent=active?'Глобальное сочетание активно':'Глобальное сочетание занято';status.title=active?'Ctrl + Shift + Space':'Ctrl + Shift + Space занято другим приложением. Быстрый вызов доступен через трей.';dialog.showModal();
+    const active=!!getState()?.hotkeyAvailable,status=document.querySelector('#hotkey-state');status.dataset.active=String(active);status.querySelector('.hotkey-copy').textContent=active?t('Глобальное сочетание активно'):t('Глобальное сочетание занято');status.title=active?'Ctrl + Shift + Space':t('Ctrl + Shift + Space занято другим приложением. Быстрый вызов доступен через трей.');dialog.showModal();
   };
   document.querySelector('#settings-close').onclick=()=>dialog.close();
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});

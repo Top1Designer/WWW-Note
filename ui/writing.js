@@ -1,3 +1,4 @@
+import {t,lt,locale} from './localization.js';
 import { createIcon } from './icons.js';
 import { fonts } from '../electron/style-options.cjs';
 
@@ -8,11 +9,11 @@ export function setupWriting(api, editor, { getDocument, setDocumentTypography, 
   const font = document.querySelector('#writing-font');
   const size = document.querySelector('#writing-size');
   const status = document.querySelector('#preferences-status');
-  const leading=document.createElement('fiesta-select');leading.id='writing-leading';leading.setAttribute('aria-label','Межстрочный интервал');for(const n of [1.4,1.5,1.6,1.65,1.7,1.8,2])leading.add(new Option(String(n),String(n)));const leadingLabel=document.createElement('label');leadingLabel.textContent='Межстрочный интервал';leadingLabel.append(leading);menu.querySelector('.text-settings-menu').append(leadingLabel);
-  const scope = document.createElement('fiesta-select'); scope.id = 'writing-scope'; scope.setAttribute('aria-label', 'Применить настройки к'); scope.innerHTML = '<option value="global">По умолчанию</option><option value="document">Этот документ</option><option value="selection">Выделенный текст</option>';
-  const scopeLabel = document.createElement('label'); scopeLabel.textContent = 'Применить к'; scopeLabel.append(scope); menu.querySelector('.text-settings-menu').prepend(scopeLabel);
-  font.replaceChildren(); for (const group of ['Гротески','Книжные','Моноширинные']) { const optgroup = document.createElement('optgroup'); optgroup.label = group; for (const [id, item] of Object.entries(fonts)) if (item.group === group) { const option = document.createElement('option'); option.value = id; option.textContent = item.label; optgroup.append(option); } font.append(optgroup); }
-  const reset = document.createElement('button'); reset.id = 'reset-document-typography'; reset.textContent = 'Использовать общие настройки'; reset.className = 'text-button'; menu.querySelector('.text-settings-menu').append(reset);
+  const leading=document.createElement('fiesta-select');leading.id='writing-leading';leading.setAttribute('aria-label',t('Межстрочный интервал'));for(const n of [1.4,1.5,1.6,1.65,1.7,1.8,2])leading.add(new Option(String(n),String(n)));const leadingLabel=document.createElement('label');leadingLabel.textContent=t('Межстрочный интервал');leadingLabel.append(leading);menu.querySelector('.text-settings-menu').append(leadingLabel);
+  const scope = document.createElement('fiesta-select'); scope.id = 'writing-scope'; scope.setAttribute('aria-label', t('Применить настройки к')); scope.innerHTML = t('<option value="global">По умолчанию</option><option value="document">Этот документ</option><option value="selection">Выделенный текст</option>');
+  const scopeLabel = document.createElement('label'); scopeLabel.textContent = t('Применить к'); scopeLabel.append(scope); menu.querySelector('.text-settings-menu').prepend(scopeLabel);
+  font.replaceChildren(); for (const group of [t('Гротески'),t('Книжные'),t('Моноширинные')]) { const optgroup = document.createElement('optgroup'); optgroup.label = group; for (const [id, item] of Object.entries(fonts)) if (item.group === group) { const option = document.createElement('option'); option.value = id; option.textContent = item.label; optgroup.append(option); } font.append(optgroup); }
+  const reset = document.createElement('button'); reset.id = 'reset-document-typography'; reset.textContent = t('Использовать общие настройки'); reset.className = 'text-button'; menu.querySelector('.text-settings-menu').append(reset);
   const quick = document.body.classList.contains('quick-mode');
   let preferences = { font: 'sans', fontSize: 17 }, queue = Promise.resolve(), change = 0, zen = false, available = false, pending = false;
   let restoreTimer, transitionHandler;
@@ -30,13 +31,13 @@ export function setupWriting(api, editor, { getDocument, setDocumentTypography, 
   }
   function save(patch) {
     if (scope.value === 'selection') { if (patch.font) editor.chain().focus().setFontFamily(fonts[patch.font].family).run(); if (patch.fontSize) editor.chain().focus().setFontSize(patch.fontSize + 'px').run(); return; }
-    if (scope.value === 'document') { const target=getDocument?.();if(!target || target.deleted)return; status.textContent = 'Сохраняем…'; queue = queue.catch(() => {}).then(() => setDocumentTypography({...(getDocument(target.id)?.typography||preferences),...patch},target.id)).then(() => { apply(preferences); status.textContent = ''; }).catch(error => { status.textContent = error.message; }); return; }
+    if (scope.value === 'document') { const target=getDocument?.();if(!target || target.deleted)return; status.textContent = t('Сохраняем…'); queue = queue.catch(() => {}).then(() => setDocumentTypography({...(getDocument(target.id)?.typography||preferences),...patch},target.id)).then(() => { apply(preferences); status.textContent = ''; }).catch(error => { status.textContent = error.message; }); return; }
     const version = ++change; pending = true;
-    apply({ ...preferences, ...patch }); status.textContent = 'Сохраняем…';
+    apply({ ...preferences, ...patch }); status.textContent = t('Сохраняем…');
     queue = queue.catch(() => {}).then(() => api.savePreferences(patch)).then(value => {
       onPreferences?.(value);
       if (version === change) { pending = false; status.textContent = ''; }
-    }).catch(error => { if (version === change) { pending = false; status.textContent = 'Не сохранено. Измените настройку, чтобы повторить.'; } console.error('Display preferences:', error.message); });
+    }).catch(error => { if (version === change) { pending = false; status.textContent = t('Не сохранено. Измените настройку, чтобы повторить.'); } console.error('Display preferences:', error.message); });
   }
   font.addEventListener('change', () => save({ font: font.value }));
   size.addEventListener('change', () => save({ fontSize: Number(size.value) }));
@@ -57,10 +58,10 @@ export function setupWriting(api, editor, { getDocument, setDocumentTypography, 
     editor.view.dispatch(editor.state.tr.setMeta('display-refresh',true));
     document.dispatchEvent(new CustomEvent('zen-change',{detail:zen}));
     button.setAttribute('aria-pressed', String(zen));
-    button.title = (zen ? 'Выйти из режима фокуса' : 'Режим фокуса') + ' · Ctrl+Shift+\\';
-    button.setAttribute('aria-label', zen ? 'Выйти из режима фокуса' : 'Режим фокуса');
+    button.title = (zen ? t('Выйти из режима фокуса') : t('Режим фокуса')) + ' · Ctrl+Shift+\\';
+    button.setAttribute('aria-label', zen ? t('Выйти из режима фокуса') : t('Режим фокуса'));
     button.replaceChildren(createIcon(zen ? 'focusExit' : 'focus'));
-    if(button.closest('#actions-menu'))button.append(document.createTextNode(zen?'Выйти из Zen':'Режим Zen'));
+    if(button.closest('#actions-menu'))button.append(document.createTextNode(zen?t('Выйти из Zen'):t('Режим Zen')));
     const restore = () => {
       clearTimeout(restoreTimer); workspace.removeEventListener('transitionend', transitionHandler);
       if (anchor !== undefined && editor.state.selection.head === selection) {

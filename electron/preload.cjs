@@ -5,6 +5,7 @@ const bootLockBackground=ipcRenderer.sendSync('lock-background:bootstrap');
 window.addEventListener('DOMContentLoaded',()=>{const light=bootAppearance.theme==='light'||bootAppearance.theme==='auto'&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=light?'light':'dark';document.documentElement.style.colorScheme=light?'light':'dark';document.documentElement.dataset.ambient=bootAppearance.ambientAnimation===false?'off':'on';},{once:true});
 contextBridge.exposeInMainWorld('fiesta', {
   bootAppearance,
+  changeLanguage: language => ipcRenderer.invoke('language:set', language),
   bootLockBackground,
   ready:()=>ipcRenderer.send('renderer-ready'),
   onGlobalCapture:callback=>on('global-capture',callback),

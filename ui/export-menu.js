@@ -1,3 +1,4 @@
+import {t,lt,locale} from './localization.js';
 export function setupExport(api, { getState, getSelected, flush, report }) {
   const menu = document.querySelector('#export-menu'), scope = document.querySelector('#export-scope'), folder = document.querySelector('#export-folder'), status = document.querySelector('#export-status');
   let busy = false;
@@ -22,12 +23,12 @@ export function setupExport(api, { getState, getSelected, flush, report }) {
   document.addEventListener('pointerdown', event => { if (!menu.contains(event.target) && !busy) menu.open = false; });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { event.preventDefault(); event.stopImmediatePropagation(); if (!busy) menu.open = false; } }, true);
   for (const button of menu.querySelectorAll('[data-export-format]')) button.addEventListener('click', async () => {
-    if (busy) return; busy = true; status.textContent = 'Подготовка файла…'; refresh();
+    if (busy) return; busy = true; status.textContent = t('Подготовка файла…'); refresh();
     try {
       await flush();
       const result = await api.exportDocument({ scope: scope.value, id: scope.value === 'document' ? getSelected() : folder.value, format: button.dataset.exportFormat });
-      status.textContent = result.canceled ? '' : 'Сохранено'; if (!result.canceled) report('Экспорт сохранён: ' + result.path);
-    } catch (error) { status.textContent = 'Не удалось экспортировать: ' + error.message; }
+      status.textContent = result.canceled ? '' : t('Сохранено'); if (!result.canceled) report(t('Экспорт сохранён: ') + result.path);
+    } catch (error) { status.textContent = t('Не удалось экспортировать: ') + error.message; }
     finally { busy = false; refresh(); }
   });
   return { refresh };

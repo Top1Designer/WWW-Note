@@ -11,6 +11,6 @@ export async function prepareApp() {
   await cp('.build/renderer', `${stage}/renderer`, { recursive: true });
   await mkdir(`${stage}/third-party-licenses`, { recursive: true });
   await copyFile('node_modules/lucide/LICENSE', `${stage}/third-party-licenses/lucide.txt`);
-  await writeFile(`${stage}/package.json`, JSON.stringify({ name: project.name, productName: 'WWW Note', version: project.version, main: 'main.cjs', author: 'WWW Note', description: 'Редактор документов и проектов' }));
+  await writeFile(`${stage}/package.json`, JSON.stringify({ name: project.name, productName: 'WWW Note', version: project.version, main: 'main.cjs', author: 'WWW Note', description: 'A local editor for documents and projects' }));
   return stage;
 }

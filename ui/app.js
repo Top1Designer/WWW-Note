@@ -1,3 +1,4 @@
+import {t,lt,locale} from './localization.js';
 import './custom-select.js';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
@@ -28,12 +29,12 @@ const api = window.fiesta;
 const $ = selector => document.querySelector(selector);
 const mode = new URLSearchParams(location.search).get('mode') === 'quick' ? 'quick' : 'library';
 const quickMode = mode === 'quick';
-document.title = quickMode ? 'Записать мысль · WWW Note' : 'WWW Note';
+document.title = quickMode ? t('Записать мысль · WWW Note') : 'WWW Note';
 document.body.classList.toggle('quick-mode', quickMode);
 $('#' + mode).hidden = false;
 mountStaticIcons();
 $('#search-icon').innerHTML = icon('search');
-$('#settings-button').innerHTML = icon('settings') + '<span>О приложении</span>';
+$('#settings-button').innerHTML = icon('settings') + t('<span>О приложении</span>');
 $('#star-note').innerHTML = icon('star'); $('#archive-note').innerHTML = icon('archive'); $('#trash-note').innerHTML = icon('trash');
 
 let state, selected = null, activeFolder = null, filter = 'all', dirty = false, revision = 0, timer, toastTimer, loadGuard = false, selectionRequest = 0;
@@ -61,12 +62,12 @@ const editor = new Editor({
     StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: false, protocols: ['https', 'http'] } }),
     DocumentSearch, ParagraphFocus,
     EditableImage.configure({ allowBase64: true, resize: { enabled: true, directions: ['bottom-left', 'bottom-right'], minWidth: 100, minHeight: 50, alwaysPreserveAspectRatio: true } }),
-    Placeholder.configure({ placeholder: quickMode ? 'Мысль, идея, пара слов… Или вставь изображение.' : 'Продолжи мысль…' }),
+    Placeholder.configure({ placeholder: quickMode ? t('Мысль, идея, пара слов… Или вставь изображение.') : t('Продолжи мысль…') }),
     TaskList, TaskItem.configure({ nested: true }), PastelHighlight, TextStyleKit, TextAlign.configure({ types: ['heading', 'paragraph'] }),
   ],
   content: emptyDoc(),
   editorProps: {
-    attributes: { 'aria-label': quickMode ? 'Текст быстрой записи' : 'Текст заметки', spellcheck: 'false' },
+    attributes: { 'aria-label': quickMode ? t('Текст быстрой записи') : t('Текст заметки'), spellcheck: 'false' },
     handleDOMEvents: plainTextPasteEvents(),
     handleKeyDown: (view, event) => {
       if (event.key !== 'Tab' || !view.editable) return false;
@@ -91,30 +92,30 @@ editor.on('transaction', () => {
   if (loadGuard) return;
   const invalid = [];
   editor.state.doc.descendants((node, pos) => { if (node.type.name === 'image' && !node.attrs.src?.startsWith('data:image/')) invalid.push({ pos, size: node.nodeSize }); });
-  if (invalid.length) { const tr = editor.state.tr; for (const node of invalid.reverse()) tr.delete(node.pos, node.pos + node.size); editor.view.dispatch(tr); toast('Вставь изображение из файла или буфера обмена.'); }
+  if (invalid.length) { const tr = editor.state.tr; for (const node of invalid.reverse()) tr.delete(node.pos, node.pos + node.size); editor.view.dispatch(tr); toast(t('Вставь изображение из файла или буфера обмена.')); }
 });
 const tools = [
-  { icon: 'bold', title: 'Жирный · Ctrl + B', command: 'toggleBold', active: 'bold' },
-  { icon: 'italic', title: 'Курсив · Ctrl + I', command: 'toggleItalic', active: 'italic' },
-  { icon: 'underline', title: 'Подчёркнутый · Ctrl + U', command: 'toggleUnderline', active: 'underline' },
+  { icon: 'bold', title: t('Жирный · Ctrl + B'), command: 'toggleBold', active: 'bold' },
+  { icon: 'italic', title: t('Курсив · Ctrl + I'), command: 'toggleItalic', active: 'italic' },
+  { icon: 'underline', title: t('Подчёркнутый · Ctrl + U'), command: 'toggleUnderline', active: 'underline' },
   { divider: true },
-  { icon: 'heading1', title: 'Заголовок', command: 'toggleHeading', args: { level: 1 }, active: 'heading' },
-  { icon: 'heading2', title: 'Подзаголовок', command: 'toggleHeading', args: { level: 2 }, active: 'heading' },
-  { icon: 'heading3', title: 'Заголовок третьего уровня', command: 'toggleHeading', args: { level: 3 }, active: 'heading' },
+  { icon: 'heading1', title: t('Заголовок'), command: 'toggleHeading', args: { level: 1 }, active: 'heading' },
+  { icon: 'heading2', title: t('Подзаголовок'), command: 'toggleHeading', args: { level: 2 }, active: 'heading' },
+  { icon: 'heading3', title: t('Заголовок третьего уровня'), command: 'toggleHeading', args: { level: 3 }, active: 'heading' },
   { divider: true },
-  { icon: 'bullet', title: 'Маркированный список', command: 'toggleBulletList', active: 'bulletList' },
-  { icon: 'ordered', title: 'Нумерованный список', command: 'toggleOrderedList', active: 'orderedList' },
-  { icon: 'task', title: 'Список задач', command: 'toggleTaskList', active: 'taskList' },
-  { icon: 'quote', title: 'Цитата', command: 'toggleBlockquote', active: 'blockquote' },
-  { icon: 'code', title: 'Блок кода', command: 'toggleCodeBlock', active: 'codeBlock' },
+  { icon: 'bullet', title: t('Маркированный список'), command: 'toggleBulletList', active: 'bulletList' },
+  { icon: 'ordered', title: t('Нумерованный список'), command: 'toggleOrderedList', active: 'orderedList' },
+  { icon: 'task', title: t('Список задач'), command: 'toggleTaskList', active: 'taskList' },
+  { icon: 'quote', title: t('Цитата'), command: 'toggleBlockquote', active: 'blockquote' },
+  { icon: 'code', title: t('Блок кода'), command: 'toggleCodeBlock', active: 'codeBlock' },
   { divider: true },
-  { icon: 'undo', title: 'Отменить · Ctrl + Z', command: 'undo' },
-  { icon: 'redo', title: 'Повторить · Ctrl + Y', command: 'redo' },
+  { icon: 'undo', title: t('Отменить · Ctrl + Z'), command: 'undo' },
+  { icon: 'redo', title: t('Повторить · Ctrl + Y'), command: 'redo' },
 ];
 const toolbarButtons = [];
 const toolbar = $('#' + mode + '-toolbar');
-let groupIndex = 0; const groupNames = ['Текст','Заголовки','Структура','История'];
-function toolbarGroup(){const element=document.createElement('div');element.className='toolbar-group';element.setAttribute('role','group');element.setAttribute('aria-label',groupNames[groupIndex++]||'Инструменты');toolbar.append(element);return element;}
+let groupIndex = 0; const groupNames = [t('Текст'),t('Заголовки'),t('Структура'),t('История')];
+function toolbarGroup(){const element=document.createElement('div');element.className='toolbar-group';element.setAttribute('role','group');element.setAttribute('aria-label',groupNames[groupIndex++]||t('Инструменты'));toolbar.append(element);return element;}
 let currentGroup = toolbarGroup();
 for (const tool of tools) {
   if (tool.divider) { currentGroup = toolbarGroup(); continue; }
@@ -126,12 +127,12 @@ for (const tool of tools) {
 }
 const marker = setupHighlight(editor,api,toolbar,()=>state?.preferences);
 const media=setupMediaEditor(editor,toolbar,toast);
-const imageButton = document.createElement('button'); imageButton.className = 'image-tool'; imageButton.innerHTML = icon('image') + ' Фото'; imageButton.title = 'Вставить изображение · Ctrl + Shift + I'; imageButton.setAttribute('aria-label', 'Вставить изображение');
+const imageButton = document.createElement('button'); imageButton.className = 'image-tool'; imageButton.innerHTML = icon('image') + t(' Фото'); imageButton.title = t('Вставить изображение · Ctrl + Shift + I'); imageButton.setAttribute('aria-label', t('Вставить изображение'));
 imageButton.addEventListener('click', () => pickImages().catch(showError)); toolbar.append(imageButton);
-const imageSizeButton = document.createElement('button'); imageSizeButton.textContent = '50%'; imageSizeButton.title = 'Изображение: половина / полная ширина'; imageSizeButton.hidden = true;
+const imageSizeButton = document.createElement('button'); imageSizeButton.textContent = '50%'; imageSizeButton.title = t('Изображение: половина / полная ширина'); imageSizeButton.hidden = true;
 imageSizeButton.addEventListener('click', () => { const width = editor.getAttributes('image').width; editor.chain().focus().updateAttributes('image', { width: width ? null : Math.round(editor.view.dom.clientWidth / 2), height: null }).run(); }); toolbar.append(imageSizeButton);
 media.context.append(imageSizeButton);imageButton.hidden=true;
-const writing = setupWriting(api, editor, {getDocument:(id=selected)=>state?.notes?.find(n=>n.id===id),onPreferences:value=>{if(state)state.preferences=value;},setDocumentTypography:async(value,id=selected)=>{if(!id)throw new Error('Выберите документ.');await flush();await api.setTypography(id,value);state.notes.find(n=>n.id===id).typography=value;}});
+const writing = setupWriting(api, editor, {getDocument:(id=selected)=>state?.notes?.find(n=>n.id===id),onPreferences:value=>{if(state)state.preferences=value;},setDocumentTypography:async(value,id=selected)=>{if(!id)throw new Error(t('Выберите документ.'));await flush();await api.setTypography(id,value);state.notes.find(n=>n.id===id).typography=value;}});
 const navigation = setupDocumentNavigation(editor, { quick: quickMode, exitFocus: writing.exitFocus, showProjects: () => { filter = 'all'; renderNavigation(); renderList(); shell.open(); $('#search').focus(); $('#search').select(); } });
 const exporter = setupExport(api, { getState: () => state, getSelected: () => selected, flush, report: toast });
 const experience = setupExperience(api, editor, {
@@ -150,19 +151,19 @@ const switcher=setupQuickSwitcher(api,editor,{getState:()=>state,getSelected:()=
   closePanels:()=>{document.dispatchEvent(new Event('dismiss-editor-popovers'));shell.close();menus.hide();$('#text-settings').open=false;$('#actions-menu').open=false;navigation.closeFind();},
 });
 experience.registerCommands([
-  {label:'Папки и главы',run:()=>shell.open({focus:true})},
-  {label:'Настройки текста',run:()=>{shell.close();$('#text-settings').open=true;},when:()=>!!selected},
-  {label:'Маркер: выбрать цвет',run:()=>{editor.commands.setMeta('selection-menu','show');$('#highlight-colors').click();},when:()=>editor.isEditable&&!editor.state.selection.empty},
-  {label:'Отменить',run:()=>editor.chain().focus().undo().run(),when:()=>editor.isEditable&&editor.can().undo()},
-  {label:'Повторить',run:()=>editor.chain().focus().redo().run(),when:()=>editor.isEditable&&editor.can().redo()},
-  {label:'Поиск по проектам',run:()=>{navigation.showProjects();shell.open({focus:true});}},
-  {label:'Поиск в документе',run:()=>navigation.openFind(),when:()=>!!selected},
-  {label:'Оглавление',run:()=>{$('#outline-toggle').click();shell.open();},when:()=>!!selected},
-  {label:'Переименовать документ',run:()=>renameNode({kind:'document',...state.notes.find(n=>n.id===selected)}),when:()=>!!selected},
-  ...['starred','archived','deleted'].map((flag,i)=>({label:['Избранное: переключить','Архив: переключить','Корзина: переключить'][i],run:()=>flagNote(flag),when:()=>!!selected})),
-  ...['md','txt','pdf'].map(format=>({label:'Экспорт документа в '+format.toUpperCase(),run:async()=>{await flush();await api.exportDocument({scope:'document',id:selected,format});},when:()=>!!selected})),
-  {label:'Создать резервную копию',run:async()=>{await flush();try{await api.backupNow();toast('Резервная копия сохранена.');}catch(error){await experience.openSecurity();toast(error.message);}}},
-  {label:'Быстрая запись',run:()=>api.action('quick')},
+  {label:t('Папки и главы'),run:()=>shell.open({focus:true})},
+  {label:t('Настройки текста'),run:()=>{shell.close();$('#text-settings').open=true;},when:()=>!!selected},
+  {label:t('Маркер: выбрать цвет'),run:()=>{editor.commands.setMeta('selection-menu','show');$('#highlight-colors').click();},when:()=>editor.isEditable&&!editor.state.selection.empty},
+  {label:t('Отменить'),run:()=>editor.chain().focus().undo().run(),when:()=>editor.isEditable&&editor.can().undo()},
+  {label:t('Повторить'),run:()=>editor.chain().focus().redo().run(),when:()=>editor.isEditable&&editor.can().redo()},
+  {label:t('Поиск по проектам'),run:()=>{navigation.showProjects();shell.open({focus:true});}},
+  {label:t('Поиск в документе'),run:()=>navigation.openFind(),when:()=>!!selected},
+  {label:t('Оглавление'),run:()=>{$('#outline-toggle').click();shell.open();},when:()=>!!selected},
+  {label:t('Переименовать документ'),run:()=>renameNode({kind:'document',...state.notes.find(n=>n.id===selected)}),when:()=>!!selected},
+  ...['starred','archived','deleted'].map((flag,i)=>({label:[t('Избранное: переключить'),t('Архив: переключить'),t('Корзина: переключить')][i],run:()=>flagNote(flag),when:()=>!!selected})),
+  ...['md','txt','pdf'].map(format=>({label:t('Экспорт документа в ')+format.toUpperCase(),run:async()=>{await flush();await api.exportDocument({scope:'document',id:selected,format});},when:()=>!!selected})),
+  {label:t('Создать резервную копию'),run:async()=>{await flush();try{await api.backupNow();toast(t('Резервная копия сохранена.'));}catch(error){await experience.openSecurity();toast(error.message);}}},
+  {label:t('Быстрая запись'),run:()=>api.action('quick')},
 ]);
 
 function updateToolbar() {
@@ -177,10 +178,10 @@ function updateToolbar() {
 }
 function setStatus(text, type = '') { statusElement.className = 'save-status ' + type; statusElement.replaceChildren(Object.assign(document.createElement('span'), {}), document.createTextNode(text)); }
 function toast(message) { const element = $('#toast'); element.textContent = message; element.classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => element.classList.remove('visible'), 3800); }
-function showError(error) { setStatus('Не сохранено - Ctrl S, чтобы повторить', 'error'); toast(error.message || String(error)); }
+function showError(error) { setStatus(t('Не сохранено - Ctrl S, чтобы повторить'), 'error'); toast(error.message || String(error)); }
 function changed() {
   if (loadGuard || !state || (!quickMode && !selected)) return;
-  dirty = true; revision++; setStatus('Сохраняем…', 'pending'); updateWordCount(); clearTimeout(timer);
+  dirty = true; revision++; setStatus(t('Сохраняем…'), 'pending'); updateWordCount(); clearTimeout(timer);
   timer = setTimeout(() => flush().catch(showError), 550);
 }
 titleInput.addEventListener('input', changed);
@@ -198,7 +199,7 @@ function flush() {
         const result = await api.saveNote({ ...input, id: selected, trackWriting: true }); state.todayWords = result.todayWords;
         const index = state.notes.findIndex(note => note.id === result.id); if (index >= 0) state.notes[index] = result; else state.notes.unshift(result);
       }
-      if (version === revision) { dirty = false; setStatus(quickMode ? 'Черновик сохранён' : 'Всё сохранено'); }
+      if (version === revision) { dirty = false; setStatus(quickMode ? t('Черновик сохранён') : t('Всё сохранено')); }
       saved = true;
     }
     if (!quickMode && saved) { renderList(); experience.sync(); }
@@ -210,15 +211,15 @@ function updateWordCount() {
   if (quickMode) return; clearTimeout(statisticsTimer);
   statisticsTimer = setTimeout(() => {
     const stats = countStatistics(editor.getText());
-    $('#word-count').textContent = `${stats.words} ${plural(stats.words, ['слово', 'слова', 'слов'])}`;
-    $('#character-count').textContent = `${stats.characters} ${plural(stats.characters, ['символ', 'символа', 'символов'])}`;
-    $('#reading-time').textContent = `${stats.readingMinutes} мин чтения`;
+    $('#word-count').textContent = `${stats.words} ${plural(stats.words, [t('слово'), t('слова'), t('слов')])}`;
+    $('#character-count').textContent = `${stats.characters} ${plural(stats.characters, [t('символ'), t('символа'), t('символов')])}`;
+    $('#reading-time').textContent = lt`${stats.readingMinutes} мин чтения`;
   }, 180);
 }
-function plural(n, forms) { return forms[n % 100 >= 11 && n % 100 <= 14 ? 2 : n % 10 === 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 ? 1 : 2]; }
-const navItems = [['all', 'note', 'Документы'], ['starred', 'star', 'Избранное'], ['archived', 'archive', 'Архив'], ['deleted', 'trash', 'Корзина']];
+function plural(n, forms) { if(locale() === 'en-US') return forms[n === 1 ? 0 : 2]; return forms[n % 100 >= 11 && n % 100 <= 14 ? 2 : n % 10 === 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 ? 1 : 2]; }
+const navItems = [['all', 'note', t('Документы')], ['starred', 'star', t('Избранное')], ['archived', 'archive', t('Архив')], ['deleted', 'trash', t('Корзина')]];
 function matchesFilter(note) { return filter === 'deleted' ? note.deleted : !note.deleted && ($('#search').value.trim() || (filter === 'archived' ? note.archived : !note.archived && (filter !== 'starred' || note.starred))); }
-function visibleNotes() { const query = $('#search').value.trim().toLocaleLowerCase('ru'); return state.notes.filter(matchesFilter).filter(note => (note.title + '\n' + note.text).toLocaleLowerCase('ru').includes(query)).sort((a, b) => a.order - b.order); }
+function visibleNotes() { const query = $('#search').value.trim().toLocaleLowerCase(locale()); return state.notes.filter(matchesFilter).filter(note => (note.title + '\n' + note.text).toLocaleLowerCase(locale()).includes(query)).sort((a, b) => a.order - b.order); }
 function renderNavigation() {
   $('#navigation').replaceChildren();
   for (const [key, glyph, label] of navItems) {
@@ -237,8 +238,8 @@ function renderList() {
   if (quickMode || !state) return;
   const result = tree.render({ state, selected, activeFolder, filter, query: $('#search').value });
   $('#note-count').textContent = result.count; $('#tree-count').textContent = result.itemCount;
-  $('#list-description').textContent = $('#search').value ? 'Результаты поиска' : filter === 'deleted' ? 'Можно восстановить' : 'Папки и документы';
-  $('#list-heading').textContent = $('#search').value.trim() ? 'Поиск' : navItems.find(item => item[0] === filter)[2];
+  $('#list-description').textContent = $('#search').value ? t('Результаты поиска') : filter === 'deleted' ? t('Можно восстановить') : t('Папки и документы');
+  $('#list-heading').textContent = $('#search').value.trim() ? t('Поиск') : navItems.find(item => item[0] === filter)[2];
   exporter.refresh();
   shell.refresh();
 }
@@ -261,11 +262,11 @@ async function selectNote(id) {
   $('#document-empty').hidden = !!note;
   $('#star-note').disabled = $('#archive-note').disabled = !note || note.deleted; $('#trash-note').disabled = !note;
   $('#star-note').classList.toggle('is-active', !!note?.starred);
-  $('#archive-note').innerHTML = icon(note?.archived ? 'restore' : 'archive'); $('#archive-note').title = note?.archived ? 'Вернуть из архива' : 'В архив';
-  $('#trash-note').innerHTML = icon(note?.deleted ? 'restore' : 'trash'); $('#trash-note').title = note?.deleted ? 'Восстановить заметку' : 'В корзину';
-  $('#document-label').textContent = note?.deleted ? 'В корзине · можно восстановить' : note?.archived ? 'Документ в архиве' : folderPath(note?.parentId) || 'Документ';
-  $('#document-meta').textContent = note ? 'СОЗДАНО ' + new Date(note.created).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).toLocaleUpperCase('ru') : '';
-  loadGuard = false; updateWordCount(); updateToolbar(); setStatus(note?.deleted ? 'Заметка в корзине' : 'Всё сохранено'); renderList();
+  $('#archive-note').innerHTML = icon(note?.archived ? 'restore' : 'archive'); $('#archive-note').title = note?.archived ? t('Вернуть из архива') : t('В архив');
+  $('#trash-note').innerHTML = icon(note?.deleted ? 'restore' : 'trash'); $('#trash-note').title = note?.deleted ? t('Восстановить заметку') : t('В корзину');
+  $('#document-label').textContent = note?.deleted ? t('В корзине · можно восстановить') : note?.archived ? t('Документ в архиве') : folderPath(note?.parentId) || t('Документ');
+  $('#document-meta').textContent = note ? t('СОЗДАНО ') + new Date(note.created).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).toLocaleUpperCase(locale()) : '';
+  loadGuard = false; updateWordCount(); updateToolbar(); setStatus(note?.deleted ? t('Заметка в корзине') : t('Всё сохранено')); renderList();
   experience.sync();
   $('#library-editor-scroll').scrollTop = 0; $('#library-editor-scroll').classList.remove('document-switch'); requestAnimationFrame(() => $('#library-editor-scroll').classList.add('document-switch'));
   if(note&&!note.deleted)Object.assign(state,await api.recordOpened(id));
@@ -274,14 +275,14 @@ async function flagNote(flag) {
   if (!selected) return; await flush(); await api.flag(selected, flag); state = await api.read();
   const keep = visibleNotes().some(note => note.id === selected); const next = keep ? selected : visibleNotes()[0]?.id || null; selected = null;
   renderNavigation(); await selectNote(next);
-  if (flag === 'deleted') toast(keep ? 'Документ восстановлен' : 'Документ перемещён');
+  if (flag === 'deleted') toast(keep ? t('Документ восстановлен') : t('Документ перемещён'));
 }
 function folderPath(id) { const parts = []; while (id) { const folder = state.folders.find(folder => folder.id === id); if (!folder) break; parts.unshift(folder.title); id = folder.parentId; } return parts.join(' / '); }
 async function readState() { state = await api.read(); if (activeFolder && !state.folders.some(folder => folder.id === activeFolder && !folder.deleted)) activeFolder = null; renderNavigation(); renderList(); }
 function askName(heading, value = '', message = '', confirmation = false) {
   return new Promise(resolve => {
     const dialog = $('#name-dialog'), input = $('#name-input'), form = $('#name-form');
-    $('#name-heading').textContent = heading; $('#name-message').textContent = message; input.value = value; input.hidden = confirmation; input.required = !confirmation; $('#name-submit').textContent = confirmation ? 'В корзину' : 'Сохранить';
+    $('#name-heading').textContent = heading; $('#name-message').textContent = message; input.value = value; input.hidden = confirmation; input.required = !confirmation; $('#name-submit').textContent = confirmation ? t('В корзину') : t('Сохранить');
     const close = result => { form.removeEventListener('submit', submit); dialog.removeEventListener('cancel', cancel); $('#name-cancel').removeEventListener('click', cancel); dialog.close(); resolve(result); };
     const submit = event => { event.preventDefault(); if (confirmation || input.value.trim()) close(confirmation ? true : input.value.trim()); };
     const cancel = event => { event.preventDefault(); close(null); };
@@ -293,19 +294,19 @@ async function createDocument(parentId = activeFolder) {
   for (let id = parentId; id; id = state.folders.find(folder => folder.id === id)?.parentId) tree.collapsed.delete(id);
   await selectNote(note.id); shell.close();titleInput.focus();
 }
-async function createQuickDocument(){await flush();const title='Заметка · '+new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short'}).format(new Date()),note=await api.saveNote({title,text:'',doc:emptyDoc(),parentId:null});filter='all';$('#search').value='';await readState();await selectNote(note.id);shell.close();}
+async function createQuickDocument(){await flush();const title=t('Заметка · ')+new Intl.DateTimeFormat(locale(),{dateStyle:'medium',timeStyle:'short'}).format(new Date()),note=await api.saveNote({title,text:'',doc:emptyDoc(),parentId:null});filter='all';$('#search').value='';await readState();await selectNote(note.id);shell.close();}
 async function createFolder(parentId = activeFolder) {
-  const title = await askName('Новая папка'); if (!title) return; await flush(); const folder = await api.createFolder(title, parentId); activeFolder = folder.id; filter = 'all'; $('#search').value = ''; await readState();
+  const title = await askName(t('Новая папка')); if (!title) return; await flush(); const folder = await api.createFolder(title, parentId); activeFolder = folder.id; filter = 'all'; $('#search').value = ''; await readState();
 }
 async function renameNode(node) {
-  const title = await askName(node.kind === 'folder' ? 'Переименовать папку' : 'Переименовать документ', node.title); if (!title) return; await flush();
+  const title = await askName(node.kind === 'folder' ? t('Переименовать папку') : t('Переименовать документ'), node.title); if (!title) return; await flush();
   if (node.kind === 'folder') await api.renameFolder(node.id, title);
   else { const document = await api.getNote(node.id); await api.saveNote({ ...document, title }); if (selected === node.id) { loadGuard = true; titleInput.value = title; loadGuard = false; } }
-  await readState(); $('#document-label').textContent = folderPath(activeFolder) || 'Документ';
+  await readState(); $('#document-label').textContent = folderPath(activeFolder) || t('Документ');
 }
 async function deleteNode(node) {
   if (node.deleted) return;
-  if (node.kind === 'folder' && !await askName('Переместить папку в корзину?', '', 'Папка «' + node.title + '» и её содержимое будут в корзине. Их можно восстановить.', true)) return;
+  if (node.kind === 'folder' && !await askName(t('Переместить папку в корзину?'), '', t('Папка «') + node.title + t('» и её содержимое будут в корзине. Их можно восстановить.'), true)) return;
   await flush();
   if (node.kind === 'folder') await api.removeFolder(node.id); else await api.flag(node.id, 'deleted');
   await readState();
@@ -315,7 +316,7 @@ async function restoreNode(node) {
   await flush(); if (node.kind === 'folder') await api.restoreFolder(node.id); else await api.flag(node.id, 'deleted'); await readState();
   if (selected && !state.notes.find(note => note.id === selected)?.deleted) { selected = null; await selectNote(visibleNotes()[0]?.id || null); }
 }
-async function moveNode(kind, id, parentId, beforeId) { await flush(); await api.moveNode(kind, id, parentId, beforeId); if (parentId) tree.collapsed.delete(parentId); await readState(); const note = state.notes.find(note => note.id === selected); if (note) { activeFolder = note.parentId; $('#document-label').textContent = folderPath(note.parentId) || 'Документ'; } }
+async function moveNode(kind, id, parentId, beforeId) { await flush(); await api.moveNode(kind, id, parentId, beforeId); if (parentId) tree.collapsed.delete(parentId); await readState(); const note = state.notes.find(note => note.id === selected); if (note) { activeFolder = note.parentId; $('#document-label').textContent = folderPath(note.parentId) || t('Документ'); } }
 $('#star-note').addEventListener('click', () => runAction(() => flagNote('starred'))); $('#archive-note').addEventListener('click', () => runAction(() => flagNote('archived'))); $('#trash-note').addEventListener('click', () => runAction(() => flagNote('deleted')));
 $('#search').addEventListener('input', () => flush().then(renderList).catch(showError));
 for (const selector of ['#new-note', '#welcome-new']) $(selector).addEventListener('click', () => runAction(() => createDocument()));
@@ -327,13 +328,13 @@ function insertFiles(files){const job=loadFiles(files);pendingMedia.add(job);con
 async function loadFiles(files) {
   if (!editor.isEditable) return;
   for (const file of files) {
-    if (file.size > 25 * 1024 * 1024) throw new Error('Изображение слишком большое. Максимум - 25 МБ.');
-    const src = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Не удалось прочитать изображение.')); reader.readAsDataURL(file); });
+    if (file.size > 25 * 1024 * 1024) throw new Error(t('Изображение слишком большое. Максимум - 25 МБ.'));
+    const src = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error(t('Не удалось прочитать изображение.'))); reader.readAsDataURL(file); });
     const image = new window.Image(); image.src = src; await image.decode();
     const width = Math.min(1800, image.naturalWidth), height = Math.round(image.naturalHeight * width / image.naturalWidth);
-    if (!width || !height || height > 12000) throw new Error('Не удалось обработать изображение такого размера.');
+    if (!width || !height || height > 12000) throw new Error(t('Не удалось обработать изображение такого размера.'));
     const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; canvas.getContext('2d').drawImage(image, 0, 0, width, height);
-    editor.chain().focus().setImage({ src: canvas.toDataURL('image/png'), alt: file.name || 'Изображение' }).run();
+    editor.chain().focus().setImage({ src: canvas.toDataURL('image/png'), alt: file.name || t('Изображение') }).run();
   }
 }
 async function pickImages() { if (!editor.isEditable) return; const images = await api.pickImages(); for (const image of images) editor.chain().focus().setImage(image).run(); }
@@ -344,9 +345,9 @@ async function capture() {
   capturing = true; $('#capture').disabled = true; editor.setEditable(false, false); titleInput.readOnly = true;
   try {
     await flush();
-    const firstLine = input.text.trim().split('\n').find(line => line.trim()) || 'Изображение';
+    const firstLine = input.text.trim().split('\n').find(line => line.trim()) || t('Изображение');
     await api.saveNote({ ...input, title: input.title.trim() || firstLine.slice(0, 80), capture: true, trackWriting: true });
-    loadGuard = true; titleInput.value = ''; editor.commands.setContent(emptyDoc(), { emitUpdate: false }); loadGuard = false; dirty = false; revision++; setStatus('Черновик сохранён');
+    loadGuard = true; titleInput.value = ''; editor.commands.setContent(emptyDoc(), { emitUpdate: false }); loadGuard = false; dirty = false; revision++; setStatus(t('Черновик сохранён'));
     editor.view.updateState(EditorState.create({ schema: editor.schema, doc: editor.state.doc, plugins: editor.state.plugins }));
     navigation.documentChanged(true);
     await api.action('hide');
@@ -382,4 +383,4 @@ async function init() {
   api.ready();
 }
 prepareDialogs();
-init().catch(error => { toast('Не удалось открыть заметки: ' + error.message); document.body.dataset.ready = 'error'; });
+init().catch(error => { toast(t('Не удалось открыть заметки: ') + error.message); document.body.dataset.ready = 'error'; });
