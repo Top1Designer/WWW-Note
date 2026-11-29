@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "preferences": {
+    "font": "sans",
+    "fontSize": 17,
+    "lineHeight": 1.65,
+    "theme": "dark",
+    "ambientAnimation": true,
+    "backgroundBlur": 1,
+    "backgroundDim": 60,
+    "sidebarTransparency": 40,
+    "sidebarBlur": 30,
+    "backgroundColor": null,
+    "sidebarColor": "#0B0B0C"
+  },
+  "background": "default-background.png",
+  "backgroundSha256": "eade7893c3fbcd7841c79c918df143dddf7c6d78055fd11dcf2e081e8edec5c7"
+}

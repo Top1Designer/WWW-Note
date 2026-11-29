@@ -1,0 +1,7 @@
+async function drawer(page){if(await page.locator('#drawer-toggle').getAttribute('aria-expanded')!=='true')await page.locator('#drawer-toggle').click();await page.waitForFunction(()=>Math.abs(document.querySelector('#navigation-drawer').getBoundingClientRect().left-document.querySelector('.app-shell').getBoundingClientRect().left)<=2);}
+async function actions(page){if(await page.locator('body').evaluate(n=>n.classList.contains('zen'))){await page.locator('#zen-reveal-edge').hover();await page.waitForFunction(()=>document.querySelector('.titlebar').getBoundingClientRect().top>=document.querySelector('.app-shell').getBoundingClientRect().top);}if(!await page.locator('#actions-menu').evaluate(node=>node.open))await page.locator('#actions-menu>summary').click();}
+async function action(page,selector){await actions(page);await page.locator(selector).click();}
+async function choose(page,selector,value){const control=page.locator(selector);await control.locator('.custom-select-trigger').click();const list=await control.locator('.custom-select-trigger').getAttribute('aria-controls');await page.locator('#'+list).locator('[data-value='+JSON.stringify(String(value))+']').click();}
+async function section(page,value){await drawer(page);await choose(page,'#section-filter',value);}
+async function select(page,title){await drawer(page);await page.getByRole('treeitem',{name:title,exact:true}).click();}
+module.exports={drawer,actions,action,section,select,choose};

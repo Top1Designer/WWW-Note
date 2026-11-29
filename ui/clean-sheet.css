@@ -1,0 +1,111 @@
+:root { --bg: #151618; --panel: #191B1F; --writing-leading: 1.65; }
+.app-shell { position: relative; background: #151618; }
+.titlebar { position: relative; z-index: 240; height: 40px; padding: 0 8px 0 16px; gap: 12px; background: #17181B; }
+.header-leading { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; height: 100%; }
+.wordmark { font-size: 20px; font-weight: 600; letter-spacing: -1.5px; color: #B5C6D0; padding-right: 4px; }
+.header-leading button, #breadcrumbs { -webkit-app-region: no-drag; }
+#breadcrumbs { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; font-size: 11px; color: #7E8691; }
+#breadcrumbs button { display: block; width: auto; min-width: 0; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 0; color: inherit; border-radius: 4px; flex-shrink: 1; }
+#breadcrumbs .current-crumb { color: #B5BCC5; max-width: 230px; }
+#breadcrumbs button:hover { color: #E2E5E9; }
+.writing-controls { gap: 4px; }
+.window-actions { gap: 0; }
+.window-actions button { width: 28px; }
+.workspace, body.zen .workspace { display: block; height: calc(100% - 40px); }
+.document-panel { height: 100%; padding: 44px 24px 0; background: radial-gradient(ellipse 80% 40% at 50% -10%, #4D7C9A0D, transparent 75%), #151618; }
+.document-top, .document-meta { display: none; }
+.document-title { font-size: 29px; padding: 8px 0 24px; font-weight: 550; letter-spacing: -.6px; }
+.editor-content { max-width: var(--writing-column,740px); font: var(--writing-size)/var(--writing-leading) var(--writing-font); }
+.document-panel > .document-title, .document-panel > .document-footer { max-width: var(--writing-column,740px); }
+.tiptap { line-height: var(--writing-leading); }
+.document-footer { font-size: 10px; padding: 11px 0 13px; color: #707984; }
+.document-footer #goal-progress { font-size: 10px; }
+.document-empty { background: radial-gradient(ellipse at 50% 10%, #4D7C9A0A, transparent 60%), #151618; }
+.document-empty h2 { font-size: 17px; }
+
+/* The drawer overlays the page; opening it never changes text wrapping. */
+.notes-panel, body.zen .notes-panel { position: absolute; left: 0; top: 40px; bottom: 0; width: 340px; padding: 20px 16px 12px; border: 0; border-right: 1px solid #E2E5E90A; background: #191B1F; z-index: 220; transform: translateX(-102%); opacity: 1; visibility: hidden; pointer-events: none; display: flex; flex-direction: column; transition: transform 200ms ease, visibility 200ms; box-shadow: 12px 0 40px #0002; }
+body.drawer-open .notes-panel { transform: translateX(0); visibility: visible; pointer-events: auto; }
+#drawer-backdrop { position: absolute; inset: 40px 0 0; z-index: 210; border-radius: 0; background: #08090B55; cursor: default; backdrop-filter: blur(1px); }
+#drawer-edge { position: absolute; top: 40px; bottom: 35px; left: 2px; width: 8px; z-index: 200; }
+.drawer-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+#section-filter { flex: 1; min-width: 0; background: transparent; color: #E2E5E9; border: 0; font-size: 15px; font-weight: 500; padding: 4px 0; cursor: pointer; }
+#section-filter option { background: #22252A; font-size: 13px; }
+.drawer-heading button { width: 27px; height: 27px; padding: 5px; color: #7E8691; }
+.drawer-heading button:hover { background: #4D7C9A1F; color: #B5C6D0; }
+.drawer-create { margin-bottom: 16px; }
+.drawer-create .new-note { width: 100%; padding: 9px 12px; justify-content: flex-start; font-size: 12px; }
+.drawer-create .new-note kbd { display: inline; margin-left: auto; font-size: 10px; }
+.notes-panel .notes-heading { display: none; }
+.notes-panel .navigator-tabs { order: 2; margin: 16px 0 12px; gap: 16px; }
+.notes-panel #project-navigation, .notes-panel #outline-panel { order: 3; }
+.drawer-footer { order: 4; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 8px; padding-top: 12px; margin-top: auto; flex-shrink: 0; }
+.drawer-footer #quick-capture { margin: 0; padding: 8px 10px; font-size: 11px; gap: 8px; }
+.drawer-footer #quick-capture kbd { font-size: 8px; }
+.drawer-footer #settings-button { font-size: 11px; padding: 8px 10px; gap: 8px; }
+.drawer-footer #settings-button svg { width: 14px; height: 14px; }
+.drawer-footer button { width: 100%; min-width: 0; min-height: 36px; justify-content: flex-start; line-height: 18px; border-radius: 6px; }
+.drawer-footer button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-footer button svg { flex-shrink: 0; }
+.drawer-heading,.drawer-create,.notes-panel .navigator-tabs { flex-shrink: 0; }
+.notes-panel .search { margin-top: 0; }
+.notes-panel .tree-row { min-height: 36px; margin-block: 2px; padding: 5px 8px 5px clamp(8px,calc(8px + var(--depth)*16px),136px); border-radius: 6px; }
+.notes-panel .tree-chevron { width: 16px; flex: 0 0 16px; }
+.notes-panel .tree-more { width: 24px; flex: 0 0 24px; border-radius: 4px; }
+.notes-panel .tree-row.selected:not([data-drop])::before { left: 3px; height: 16px; }
+.notes-panel .tree-row.current-folder:not(.selected) { background: transparent; }
+.notes-panel .tree-row.current-folder:not(.selected):hover { background: var(--glass-hover); }
+.notes-panel .note-list { padding: 2px 6px 4px 2px; overflow-x: hidden; scrollbar-gutter: stable; }
+.notes-panel .tree-root { padding: 8px 10px; }
+
+/* Actions are disclosed in one compact menu instead of occupying the top bar. */
+#actions-menu { position: relative; -webkit-app-region: no-drag; }
+#actions-menu > summary { list-style: none; cursor: pointer; }
+.actions-panel { position: absolute; right: 0; top: 34px; width: 255px; max-height: calc(100vh - 65px); overflow: auto; background: #22252A; border: 1px solid #E2E5E90F; border-radius: 6px; padding: 8px; box-shadow: 0 12px 40px #0006; }
+.writing-controls .actions-panel > button, .actions-panel > details > summary { width: 100%; height: 33px; justify-content: flex-start; display: flex; align-items: center; gap: 10px; padding: 8px; font-size: 12px; color: #AEB6C0; }
+.actions-panel > details { position: static !important; }
+.actions-panel > details > summary { list-style: none; cursor: pointer; }
+.actions-panel > details[open] > summary { color: #D1D9E0; background: #4D7C9A1F; }
+.actions-panel #writer-modes > summary { width: 100%; height: 33px; }
+.actions-panel .modes-menu, .actions-panel .export-menu-panel { position: static; width: 100%; padding: 8px; margin: 3px 0 8px; border: 0; background: #191B1F; box-shadow: none; max-height: none; }
+.actions-panel .edge-option { display: flex; gap: 9px; align-items: center; padding: 12px 8px 6px; font-size: 11px; color: #7E8691; border-top: 1px solid #E2E5E90A; margin-top: 6px; }
+.edge-option input { accent-color: #4D7C9A; }
+.text-settings-menu { background: #22252A; border-color: #E2E5E90F; width: 270px; }
+.text-settings-menu select { background: #191B1F; }
+
+/* Formatting lives near the selection. It is not a row in the document. */
+.editor-toolbar, .quick-workspace .editor-toolbar { position: fixed; z-index: 270; width: max-content; max-width: min(490px,calc(100vw - 32px)); max-height: 180px; overflow: visible; margin: 0; padding: 7px; gap: 6px; background: #22252A; border: 1px solid #E2E5E90F; border-radius: 6px; box-shadow: 0 8px 30px #0006; visibility: hidden; }
+.editor-toolbar .toolbar-group { gap: 1px; }
+.editor-toolbar button { width: 27px; height: 27px; min-width: 27px; padding: 5px; }
+.editor-toolbar .image-tool, .editor-toolbar #edit-image { width: auto; }
+.editor-toolbar .image-tool { margin-left: 0; }
+.bubble-more { position: relative; }
+.bubble-more > summary { list-style: none; cursor: pointer; padding: 6px; color: #7E8691; }
+.bubble-more-panel { position: absolute; right: 0; top: 34px; display: flex; flex-wrap: wrap; gap: 9px; width: 245px; padding: 10px; background: #22252A; border: 1px solid #E2E5E90F; border-radius: 6px; box-shadow: 0 8px 30px #0006; }
+.editor-toolbar .toolbar-overflow { border-left: 1px solid #E2E5E912; padding-left: 5px; }
+.highlight-palette { z-index: 290; background: #22252A; }
+.tree-menu { z-index: 320; background: #22252A; }
+.slash-menu { position: fixed; z-index: 280; width: 265px; max-height: 340px; overflow: auto; background: #22252A; border: 1px solid #E2E5E90F; border-radius: 6px; padding: 7px; box-shadow: 0 8px 30px #0006; }
+.slash-menu .slash-heading { padding: 6px 8px 9px; color: #7E8691; font-size: 10px; }
+.slash-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px; font-size: 12px; text-align: left; }
+.slash-menu button.active { background: #4D7C9A24; color: #D5E0E6; }
+.slash-menu button small { margin-left: auto; color: #7E8691; font-size: 10px; }
+.media-context { position: fixed; display: flex; gap: 6px; z-index: 275; background: #22252A; padding: 6px; border: 1px solid #E2E5E90F; border-radius: 6px; box-shadow: 0 8px 30px #0006; }
+.media-context button { font-size: 11px; padding: 6px 9px; }
+
+body.zen .titlebar { position: absolute; top: 0; left: 0; right: 0; opacity: 0; transform: translateY(-36px); transition: opacity 180ms, transform 180ms; }
+body.zen .titlebar:hover, body.zen .titlebar:focus-within, body.zen .titlebar:has(details[open]),body.zen.zen-peek .titlebar { opacity: 1; transform: translateY(0); }
+#zen-reveal-edge { display: none; position: absolute; top: 0; left: 0; right: 0; height: 12px; z-index: 245; -webkit-app-region: no-drag; }
+body.zen #zen-reveal-edge { display: block; }
+body.zen .workspace { height: 100%; }
+body.zen .document-panel { padding: 48px 24px 0; }
+body.zen .document-footer { opacity: 0; transition: opacity 180ms; }
+body.zen .document-footer:hover, body.zen .document-footer:focus-within { opacity: 1; }
+body.zen .editor-toolbar { opacity: 1; transform: none; pointer-events: auto; }
+body.zen #library-toolbar { max-height: 180px; padding: 7px; margin: 0; }
+body.zen .document-footer { visibility: visible; }
+.quick-workspace { height: calc(100% - 40px); }
+.quick-mode #actions-menu #focus-toggle, .quick-mode #actions-menu #outline-toggle, .quick-mode #star-note, .quick-mode #archive-note, .quick-mode #trash-note, .quick-mode #actions-menu .edge-option { display: none; }
+.quick-mode .header-leading #breadcrumbs { display: block; }
+@media (max-width: 1000px) { #breadcrumbs button:not(.current-crumb) { max-width: 100px; } #breadcrumbs .current-crumb { max-width: 160px; } .titlebar { gap: 5px; } }
+@media (prefers-reduced-motion: reduce) { .notes-panel, body.zen .titlebar { transition: none; } }

@@ -1,0 +1,64 @@
+# Dependencies and local toolchains
+node_modules/
+.tools/
+
+# Build output and test artifacts (at any nesting level)
+.build/
+dist/
+release/
+build/
+out/
+target/
+test-artifacts/
+coverage/
+playwright-report/
+test-results/
+/github-ready/
+
+# System files and logs
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+
+# Environment and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local databases, documents, snapshots and backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.fnbak
+*.bak
+userdata/
+user-data/
+electron-profile/
+FiestaNotes/
+backups/
+documents/
+history/
+data-v*.json*
+preferences.json*
+security.json*
+vault-location.json*
+lock-background.json*
+appearance.json*
+
+# User-uploaded wallpaper; assets/default-background.png is the public bundled preset
+backgrounds/
+wallpapers/
+uploads/
+user-background.*
+custom-background.*
+
+# Local legacy test output
+legacy/wpf/self-test-result.txt

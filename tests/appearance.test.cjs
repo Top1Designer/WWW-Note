@@ -1,0 +1,36 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {Store}=require('../electron/storage.cjs'),{plainDoc}=require('../electron/document.cjs');
+function fixture(t){const folder=fs.mkdtempSync(path.join(os.tmpdir(),'fiesta-appearance-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));return new Store(folder);}
+const backgroundImage='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'../assets/icon.png')).toString('base64');
+test('sidebar transparency, blur and arbitrary HEX colours persist; invalid values cannot alter preferences',t=>{
+  const store=fixture(t);store.savePreferences({sidebarTransparency:45,sidebarBlur:22,backgroundColor:'#E7DED1',sidebarColor:'#283D46',lastHighlight:'#39B8A5'});const loaded=new Store(store.folder).getPreferences();assert.equal(loaded.sidebarTransparency,45);assert.equal(loaded.sidebarBlur,22);assert.equal(loaded.backgroundColor,'#E7DED1');assert.equal(loaded.sidebarColor,'#283D46');assert.equal(loaded.lastHighlight,'#39B8A5');const bytes=fs.readFileSync(store.preferencesFile);
+  for(const patch of [{sidebarTransparency:101},{sidebarTransparency:-1},{sidebarTransparency:.5},{sidebarBlur:41},{sidebarBlur:null},{backgroundColor:'red'},{sidebarColor:'#123'},{lastHighlight:'#123456;url(https://example.com)'},{backgroundColor:{}},{sidebarColor:'url(file:///private)'}])assert.throws(()=>store.savePreferences(patch));assert.deepEqual(fs.readFileSync(store.preferencesFile),bytes);store.savePreferences({backgroundColor:null,sidebarColor:null});assert.equal(new Store(store.folder).getPreferences().sidebarColor,null);
+});
+test('custom marker colour survives saving, snapshots and print export without CSS injection',t=>{
+  const {collectExport,toPrintHtml}=require('../electron/export.cjs'),store=fixture(t),doc=plainDoc('Цветной текст');doc.content[0].content[0].marks=[{type:'highlight',attrs:{color:'#39B8A5'}}];const note=store.saveNote({title:'Палитра',text:'Цветной текст',doc}),revision=store.snapshotDocument(note.id);assert.equal(new Store(store.folder).getNote(note.id).doc.content[0].content[0].marks[0].attrs.color,'#39B8A5');assert.equal(store.readSnapshot(note.id,revision).document.doc.content[0].content[0].marks[0].attrs.color,'#39B8A5');assert.ok(toPrintHtml(collectExport(store,{scope:'document',id:note.id})).includes('background-color:#39B8A566'));
+});
+test('embedded wallpaper and adjustment bounds persist without changing document content',t=>{
+  const store=fixture(t),note=store.saveNote({title:'Текст',text:'Без изменений',doc:plainDoc('Без изменений')}),original=fs.readFileSync(store.documentPath(note.id));
+  store.savePreferences({backgroundImage,backgroundName:'Лес.png',backgroundBlur:18,backgroundDim:67});const prefs=new Store(store.folder).getPreferences();assert.equal(prefs.backgroundImage,backgroundImage);assert.equal(prefs.backgroundBlur,18);assert.equal(prefs.backgroundDim,67);assert.deepEqual(fs.readFileSync(store.documentPath(note.id)),original);
+  const bytes=fs.readFileSync(store.preferencesFile);for(const patch of [{backgroundImage:'https://example.com/image.png'},{backgroundImage:'file:///private.png'},{backgroundImage:'data:image/svg+xml;base64,abcd'},{backgroundImage:123},{backgroundImage:'data:image/png;base64,'+'a'.repeat(8*1024*1024)},{backgroundBlur:-1},{backgroundBlur:41},{backgroundBlur:1.5},{backgroundDim:91},{backgroundDim:NaN},{backgroundName:'a'.repeat(256)}])assert.throws(()=>store.savePreferences(patch));assert.deepEqual(fs.readFileSync(store.preferencesFile),bytes);
+  store.savePreferences({backgroundImage:null,backgroundName:''});assert.equal(new Store(store.folder).getPreferences().backgroundImage,null);
+});
+test('wallpaper stays encrypted, survives restart and encrypted backup restore',async t=>{
+  const {Security}=require('../electron/security.cjs'),{restoreBackup}=require('../electron/backups.cjs');const store=fixture(t),copies=fixture(t).folder,destination=fixture(t).folder;fs.rmSync(destination,{recursive:true});fs.mkdirSync(destination);
+  store.persist(store.snapshot());store.savePreferences({backgroundImage,backgroundName:'Частный фон.png',backgroundBlur:9,backgroundDim:55});const vault=new Security(store.folder);await vault.enablePin('0042');
+  const bytes=fs.readFileSync(store.preferencesFile);assert.ok(bytes.subarray(0,6).equals(Buffer.from('FNVLT1')));assert.equal(bytes.includes(Buffer.from('Частный фон')),false);assert.equal(bytes.includes(Buffer.from(backgroundImage.slice(0,100))),false);
+  vault.setBackupFolder(copies);const backup=await vault.backup();vault.lock();const reopened=new Security(store.folder);await reopened.unlock('0042');assert.equal(reopened.store().getPreferences().backgroundImage,backgroundImage);reopened.lock();const restored=await restoreBackup(backup,destination,'0042');assert.equal(restored.store().getPreferences().backgroundImage,backgroundImage);assert.equal(restored.store().getPreferences().backgroundDim,55);restored.lock();
+});
+test('theme, ambient and quick-switcher preferences persist without changing document bytes',t=>{
+  const store=fixture(t),note=store.saveNote({title:'Глава',text:'Текст главы',doc:plainDoc('Текст главы')}),bytes=fs.readFileSync(store.documentPath(note.id));
+  store.savePreferences({theme:'light',ambientAnimation:false,quickSwitcher:false});const reloaded=new Store(store.folder);assert.equal(reloaded.getPreferences().theme,'light');assert.equal(reloaded.getPreferences().ambientAnimation,false);assert.equal(reloaded.getPreferences().quickSwitcher,false);assert.deepEqual(fs.readFileSync(store.documentPath(note.id)),bytes);
+});
+test('invalid appearance values do not change preferences; corrupted theme recovers from the preceding file',t=>{
+  const store=fixture(t);store.savePreferences({theme:'light'});const original=fs.readFileSync(store.preferencesFile);
+  for(const patch of [{theme:'blue'},{theme:null},{ambientAnimation:'true'},{quickSwitcher:1}])assert.throws(()=>store.savePreferences(patch));assert.deepEqual(fs.readFileSync(store.preferencesFile),original);
+  store.savePreferences({theme:'auto'});fs.writeFileSync(store.preferencesFile,JSON.stringify({...store.getPreferences(),theme:'invalid'}));assert.equal(new Store(store.folder).getPreferences().theme,'light');
+});
+test('opened-document history is bounded, unique and independent of chapter order, modification dates and content',t=>{
+  const store=fixture(t),notes=Array.from({length:25},(_,i)=>store.saveNote({title:'Глава '+i,text:'Текст '+i,doc:plainDoc('Текст '+i)}));const before=store.state.notes.map(note=>[note.id,note.order,note.updated]);for(const note of notes)store.recordOpened(note.id);assert.equal(store.state.recentDocuments.length,20);store.recordOpened(notes[10].id);assert.equal(store.state.lastOpenedId,notes[10].id);assert.equal(store.state.recentDocuments[0],notes[10].id);assert.equal(new Set(store.state.recentDocuments).size,20);assert.deepEqual(store.state.notes.map(note=>[note.id,note.order,note.updated]),before);
+  store.setFlag(notes[10].id,'deleted');assert.throws(()=>store.recordOpened(notes[10].id));assert.equal(new Store(store.folder).state.recentDocuments.length,20);
+});

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>WWW Note</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="clean-sheet.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="lock-about.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="titlebar">
+      <div class="titlebar-brand">WWW Note</div>
+      <div class="writing-controls"><details id="text-settings"><summary title="Настройки текста" aria-label="Настройки текста"><span data-ui-icon="typography"></span></summary><div class="text-settings-menu"><label>Шрифт<fiesta-select id="writing-font" aria-label="Шрифт текста"><option value="sans">Без засечек · Sans</option><option value="serif">Книжный · Serif</option><option value="mono">Моноширинный · Mono</option></fiesta-select></label><label>Размер<fiesta-select id="writing-size" aria-label="Размер текста"><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="17" selected>17 px</option><option value="18">18 px</option><option value="19">19 px</option><option value="20">20 px</option><option value="21">21 px</option><option value="22">22 px</option><option value="23">23 px</option><option value="24">24 px</option><option value="25">25 px</option><option value="26">26 px</option></fiesta-select></label><span id="preferences-status" role="status" aria-live="polite"></span></div></details><button id="focus-toggle" title="Режим фокуса · Ctrl+\" aria-label="Режим фокуса" aria-pressed="false"><span data-ui-icon="focus"></span></button></div>
+      <button id="outline-toggle" class="header-tool" title="Оглавление" aria-label="Оглавление" aria-pressed="false" disabled><span data-ui-icon="outline"></span></button>
+      <details id="export-menu"><summary title="Экспорт" aria-label="Экспорт"><span data-ui-icon="export"></span></summary><div class="export-menu-panel"><label>Экспортировать<fiesta-select id="export-scope" aria-label="Область экспорта"><option value="document">Текущий документ</option><option value="folder">Папку целиком</option></fiesta-select></label><label id="export-folder-label" hidden>Папка<fiesta-select id="export-folder" aria-label="Папка для экспорта"></fiesta-select></label><p>Файлы не включают корзину.</p><div class="export-formats"><button data-export-format="md">Markdown .md</button><button data-export-format="txt">Текст .txt</button><button data-export-format="pdf">PDF</button></div><span id="export-status" role="status" aria-live="polite"></span></div></details>
+      <div class="window-actions">
+        <button data-window="minimize" aria-label="Свернуть" title="Свернуть"><span data-ui-icon="minimize"></span></button>
+        <button data-window="maximize" aria-label="Развернуть" title="Развернуть"><span data-ui-icon="maximize"></span></button>
+        <button data-window="hide" class="window-close" aria-label="Закрыть" title="Свернуть в трей"><span data-ui-icon="close"></span></button>
+      </div>
+    </header>
+    <main id="library" class="workspace" hidden>
+      <aside class="sidebar">
+        <div class="brand"><div class="brand-mark app-logo" role="img" aria-label="WWW Note"></div><span>WWW <span class="brand-light">Note</span></span></div>
+        <button class="primary new-note" id="new-note"><span data-ui-icon="plus"></span> Новый документ <kbd>Ctrl N</kbd></button>
+        <button class="text-button" id="quick-capture"><span>Отдельный черновик</span></button>
+        <div class="nav-label">БИБЛИОТЕКА</div>
+        <nav id="navigation"></nav>
+        <div class="sidebar-bottom">
+          <button class="settings-button" id="settings-button"></button>
+          <div class="local-indicator"><span></span> Только на этом компьютере</div>
+        </div>
+      </aside>
+      <section class="notes-panel">
+        <div class="navigator-tabs" role="tablist" aria-label="Навигация"><button id="projects-tab" role="tab" aria-selected="true" aria-controls="project-navigation">Проекты</button><button id="outline-tab" role="tab" aria-selected="false" aria-controls="outline-panel" tabindex="-1">Оглавление</button></div>
+        <div id="project-navigation" role="tabpanel" aria-labelledby="projects-tab">
+        <div class="notes-heading"><h1 id="list-heading">Документы</h1><span id="note-count">0</span><button id="new-folder" class="new-folder" title="Создать папку" aria-label="Создать папку"><span data-ui-icon="folderPlus"></span></button></div>
+        <label class="search" id="search-label"><span id="search-icon"></span><input id="search" placeholder="Поиск..." aria-label="Поиск по всем проектам" autocomplete="off"><kbd>Ctrl ⇧ F</kbd></label>
+        <div class="list-meta"><span id="list-description">Папки и документы</span><span id="tree-count">0</span></div>
+        <div class="note-list" id="note-list"></div>
+        </div>
+        <section id="outline-panel" role="tabpanel" aria-labelledby="outline-tab" hidden><h2>Оглавление</h2><nav id="outline-list" aria-label="Заголовки документа"></nav><p id="outline-empty">В документе пока нет заголовков H1–H3.</p></section>
+      </section>
+      <section class="document-panel">
+        <div class="document-top"><div class="document-breadcrumb"><span class="blue-dot"></span><span id="document-label">Личная заметка</span></div><div class="note-actions"><button id="star-note" aria-label="В избранное" title="В избранное"></button><button id="archive-note" aria-label="Архивировать" title="В архив"></button><button id="trash-note" aria-label="В корзину" title="В корзину"></button></div></div>
+        <div class="document-meta" id="document-meta">МЫСЛИ • ИДЕИ • ВСЁ ОСТАЛЬНОЕ</div>
+        <input id="note-title" class="document-title" placeholder="Без названия" aria-label="Название заметки" autocomplete="off">
+        <div id="library-toolbar" class="editor-toolbar" role="toolbar" aria-label="Форматирование текста"></div>
+        <div class="editor-scroll" id="library-editor-scroll"><div id="library-editor" class="editor-content"></div></div>
+        <footer class="document-footer"><span class="save-status" id="save-status"><span></span> Всё сохранено</span><span id="word-count" title="Слова в тексте документа">0 слов</span><span id="character-count" title="Символы, включая пробелы и переводы строк">0 символов</span><span id="reading-time" title="Примерное время чтения — 200 слов в минуту">0 мин</span></footer>
+        <div class="document-empty" id="document-empty"><h2>Выберите документ</h2><button class="primary" id="welcome-new">Новый документ</button><kbd class="new-document-hint">Ctrl + N</kbd></div>
+      </section>
+    </main>
+    <main id="quick" class="quick-workspace" hidden>
+      <div class="quick-intro"><h1>Быстрая запись</h1></div>
+      <input id="quick-title" class="quick-title" placeholder="Название, если хочется" aria-label="Название быстрой записи" autocomplete="off">
+      <div id="quick-toolbar" class="editor-toolbar" role="toolbar" aria-label="Форматирование быстрой записи"></div>
+      <div class="editor-scroll"><div id="quick-editor" class="editor-content"></div></div>
+      <footer class="quick-footer"><div><span id="draft-status" class="save-status"><span></span> Черновик сохранён</span><small><kbd>Esc</kbd> свернуть и вернуться к работе</small></div><button class="primary" id="capture">Сохранить мысль <kbd>Ctrl Enter</kbd></button></footer>
+    </main>
+    <dialog id="settings" aria-label="О приложении WWW Note">
+      <header class="dialog-heading"><div class="about-brand"><span class="about-logo app-logo" role="img" aria-label="Логотип WWW Note"></span><div class="about-brand-line"><h2>WWW Note</h2><span id="about-version" class="version-badge"></span></div></div><button id="settings-close" aria-label="Закрыть окно о приложении"><span data-ui-icon="close"></span></button></header>
+      <p class="about-description">Минималистичный локальный редактор для книг и заметок</p>
+      <section aria-labelledby="about-shortcuts-heading"><h3 id="about-shortcuts-heading" class="about-section-label">ГОРЯЧИЕ КЛАВИШИ</h3><div id="about-shortcuts"></div></section>
+      <section class="about-storage" aria-label="Хранилище и управление"><div class="local-storage-note"><span data-ui-icon="hardDrive"></span><span>Документы хранятся локально на этом компьютере</span></div><div id="hotkey-state" class="hotkey-status" role="status"><span class="status-dot" aria-hidden="true"></span><span class="hotkey-copy"></span></div><div class="about-actions"><button id="open-folder" class="secondary"><span data-ui-icon="folderOpen"></span><span>Открыть папку документов</span></button><button id="quit-app" class="text-button"><span data-ui-icon="power"></span><span>Завершить WWW Note</span></button></div><p class="about-tray-note">Закрытие окна сворачивает приложение в трей</p></section>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <section id="document-find" class="document-find" aria-label="Поиск в документе" hidden><input id="document-find-input" aria-label="Найти в документе" placeholder="Найти в документе…" autocomplete="off"><span id="document-find-count" role="status" aria-live="polite">0 / 0</span><button data-find-direction="-1" title="Предыдущее · Shift+Enter" aria-label="Предыдущее совпадение"><span data-ui-icon="arrowUp"></span></button><button data-find-direction="1" title="Следующее · Enter" aria-label="Следующее совпадение"><span data-ui-icon="arrowDown"></span></button><button id="document-find-close" title="Закрыть поиск · Esc" aria-label="Закрыть поиск"><span data-ui-icon="close"></span></button></section>
+    <dialog id="name-dialog" class="name-dialog"><form id="name-form"><h2 id="name-heading">Название папки</h2><p id="name-message"></p><input id="name-input" aria-label="Название" maxlength="200" autocomplete="off" required><div class="name-actions"><button id="name-cancel" type="button" class="secondary">Отмена</button><button id="name-submit" type="submit" class="primary">Сохранить</button></div></form></dialog>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

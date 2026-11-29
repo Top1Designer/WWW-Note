@@ -1,0 +1,63 @@
+/* These two surfaces share the application's theme and existing brand assets. */
+#vault-lock {
+  --text: #E2E5E9; --muted: rgba(226,229,233,.55); --glass-hover: rgba(255,255,255,.05);
+  padding: 64px 24px 80px;
+  background: radial-gradient(ellipse 80% 45% at 50% -10%,rgba(77,124,154,.14),transparent 70%),#151618;
+  overflow: auto; isolation: isolate; color: var(--text);
+}
+#vault-lock .lock-wallpaper { position: absolute; inset: 0; width: auto; overflow: hidden; pointer-events: none; z-index: 0; }
+.lock-wallpaper img { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(20px); transform: scale(1.05); }
+.lock-wallpaper-shade { position: absolute; inset: 0; background: rgba(11,12,15,.52); }
+#vault-lock .lock-titlebar { position: absolute; inset: 0 0 auto; height: 40px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; z-index: 2; -webkit-app-region: drag; }
+#vault-lock .window-actions { -webkit-app-region: no-drag; }
+#vault-lock .window-actions button { width: 30px; height: 28px; padding: 7px; }
+#vault-lock .lock-content { position: relative; z-index: 1; width: min(360px,calc(100vw - 48px)); text-align: center; -webkit-app-region: no-drag; }
+.lock-brandline { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 auto 26px; font-size: 12px; letter-spacing: .02em; color: rgba(226,229,233,.7); }
+.lock-brandline svg { width: 22px; height: 22px; stroke-width: 1.5; color: #4D7C9A; }
+#vault-lock .lock-content h1 { margin: 0 0 10px; font-size: 20px; font-weight: 500; line-height: 1.4; color: var(--text); }
+#vault-lock #lock-description { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+#vault-lock #lock-pin.pin-orbs { width: max-content; min-height: 0; margin: 34px auto 0; padding: 0; box-shadow: none; }
+.pin-entry.pin-orbs .pin-dots { display: flex; justify-content: center; gap: 18px; }
+.pin-entry.pin-orbs .pin-dot { width: 17px; height: 17px; flex: 0 0 17px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); box-shadow: none; }
+.pin-entry.pin-orbs .pin-dot.filled { border-color: #E2E5E9; background: #E2E5E9; box-shadow: 0 0 12px rgba(77,124,154,.5); animation: lock-orb-fill 190ms ease-out; }
+.pin-entry.pin-orbs:focus-within .pin-dot.active { border-color: rgba(255,255,255,.4); }
+.pin-entry.pin-orbs.error .pin-dot { border-color: #E05252; background: #E05252; box-shadow: 0 0 10px rgba(224,82,82,.15); animation: none; }
+.pin-entry.pin-orbs.error .pin-dots { animation: pin-shake 350ms ease-in-out; }
+#vault-lock #unlock-error { min-height: 32px; margin: 12px 0 0; font-size: 11px; line-height: 1.5; }
+#vault-lock #locked-quit { position: absolute; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); justify-content: center; gap: 7px; min-height: 32px; margin: 0; padding: 6px 14px; font-size: 12px; color: var(--muted); border-radius: 6px; }
+#vault-lock #locked-quit:hover { color: var(--text); background: var(--glass-hover); }
+#vault-lock #locked-quit:active { transform: translateX(-50%) scale(.98); }
+#vault-lock #locked-quit svg { width: 14px; height: 14px; }
+@keyframes lock-orb-fill { 0% { transform: scale(.85); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media(prefers-reduced-motion:reduce) { .pin-entry.pin-orbs .pin-dot.filled,.pin-entry.pin-orbs.error .pin-dots { animation: none; } }
+
+#settings { width: min(620px,calc(100vw - 32px)); border-radius: 12px; background: var(--glass-fill); border-color: var(--glass-border); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 var(--glass-highlight),var(--glass-shadow); }
+#settings .dialog-header { padding-block: 22px 16px; }
+.about-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.about-logo.app-logo { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 8px; }
+.about-brand-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+#settings .about-brand h2 { font-size: 18px; font-weight: 600; letter-spacing: -.25px; }
+.version-badge { padding: 3px 6px; border-radius: 4px; background: rgba(77,124,154,.14); color: #5B91B5; font: 11px/1.4 Consolas,monospace; white-space: nowrap; }
+#settings .about-description { margin: 0 0 24px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.about-section-label { margin: 0 10px 8px; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .1em; line-height: 1.5; }
+.shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 36px; padding: 8px 10px; border-radius: 6px; transition: background-color .15s ease; }
+.shortcut-row:hover { background: var(--glass-hover); }
+.shortcut-row > span:first-child { min-width: 0; color: var(--secondary-text); font-size: 11px; line-height: 1.5; }
+.shortcut-combinations,.shortcut-chord { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; flex-shrink: 0; }
+.shortcut-combinations { flex-wrap: wrap; gap: 6px; }
+#settings kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; min-height: 22px; padding: 2px 6px; border: 1px solid rgba(255,255,255,.09); border-radius: 4px; background: #1D2025; color: var(--text); font: 10px/16px Consolas,monospace; }
+.shortcut-plus,.shortcut-or { color: var(--muted); font: 10px/1 Consolas,monospace; }
+.about-storage { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--divider); }
+.local-storage-note { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--glass-fill); color: var(--secondary-text); font-size: 11px; line-height: 1.6; }
+.local-storage-note svg { flex: 0 0 16px; width: 16px; height: 16px; color: var(--muted); }
+.hotkey-status { display: flex; align-items: center; gap: 7px; margin: 12px 2px 18px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.status-dot { flex: 0 0 5px; width: 5px; height: 5px; border-radius: 50%; background: #718A7D; }
+.hotkey-status[data-active=false] .status-dot { background: #B29C72; }
+.about-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+#settings .about-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 8px 12px; font-size: 11px; line-height: 18px; }
+.about-actions svg { flex: 0 0 16px; width: 16px; height: 16px; }
+#settings #quit-app { color: var(--muted); }
+#settings #quit-app:hover { background: rgba(255,90,95,.07); color: #D98286; }
+#settings .about-tray-note { margin: 14px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+:root[data-theme=light] #settings kbd { background: rgba(255,255,255,.6); border-color: rgba(0,0,0,.09); }
+@media(max-height:600px) { #vault-lock { padding-block: 48px 64px; } #vault-lock #locked-quit { bottom: 16px; } }

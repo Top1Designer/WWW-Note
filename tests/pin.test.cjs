@@ -1,0 +1,16 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {Security}=require('../electron/security.cjs'),{plainDoc}=require('../electron/document.cjs'),{restoreBackup,inspectBackup}=require('../electron/backups.cjs');
+function temp(t){const folder=fs.mkdtempSync(path.join(os.tmpdir(),'fiesta-pin-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));return folder;}
+test('PIN validation rejects non-digits, short/long codes and trailing newlines before modifying the vault',async t=>{
+  const vault=new Security(temp(t));for(const pin of ['123','123456789','123a','1234\n','１２３４','12 34',1234])await assert.rejects(async()=>vault.enablePin(pin),/4 до 8 цифр/);assert.equal(vault.status().enabled,false);assert.equal(fs.existsSync(vault.file),false);
+});
+test('4-digit PIN preserves leading zeroes, persists only its length and unlocks an AES-GCM vault after restart',async t=>{
+  const folder=temp(t);let vault=new Security(folder);const store=vault.store(),note=store.saveNote({title:'Глава',text:'Защищённый текст',doc:plainDoc('Защищённый текст')});await vault.enablePin('0042');assert.equal(vault.status().pinLength,4);assert.equal(vault.header.pin,undefined);assert.equal(vault.header.password,undefined);assert.equal(vault.header.pinHash,undefined);assert.equal(fs.readFileSync(store.documentPath(note.id)).subarray(0,6).toString(),'FNVLT1');vault.lock();
+  vault=new Security(folder);assert.equal(vault.status().pinLength,4);await assert.rejects(vault.unlock('42'));await assert.rejects(vault.unlock('0043'),/Неверный PIN/);assert.equal(vault.status().locked,true);await vault.unlock('0042');assert.equal(vault.store().getNote(note.id).text,'Защищённый текст');vault.lock();
+});
+test('legacy master password can be changed to an 8-digit PIN without rewriting documents; backups retain their own credentials',async t=>{
+  const root=temp(t),copies=temp(t),restored=temp(t),vault=new Security(root),store=vault.store(),note=store.saveNote({title:'Книга',text:'Сохранить содержимое',doc:plainDoc('Сохранить содержимое')});await vault.enable('old-master-password');assert.equal(vault.status().pinLength,null);vault.setBackupFolder(copies);const oldBackup=await vault.backup(),original=fs.readFileSync(store.documentPath(note.id));
+  await assert.rejects(vault.changePin('wrong-master-password','00123456'));assert.equal(vault.status().pinLength,null);await vault.changePin('old-master-password','00123456');assert.equal(vault.status().pinLength,8);assert.deepEqual(fs.readFileSync(store.documentPath(note.id)),original);vault.lock();await assert.rejects(vault.unlock('old-master-password'));await vault.unlock('00123456');
+  const backup=await vault.backup();assert.equal((await inspectBackup(backup)).pinLength,8);assert.equal((await inspectBackup(oldBackup)).pinLength,null);const copy=await restoreBackup(backup,restored,'00123456');assert.equal(copy.status().pinLength,8);assert.equal(copy.store().getNote(note.id).text,'Сохранить содержимое');copy.lock();
+  const valid=vault.header.pinLength;vault.header.pinLength=7;vault.lock();await assert.rejects(vault.unlock('0012345'));vault.header.pinLength=valid;await vault.unlock('00123456');vault.lock();
+});
