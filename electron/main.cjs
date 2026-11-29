@@ -192,7 +192,7 @@ function registerIPC() {
     const result=await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender),{title:'Фон приложения',properties:['openFile'],filters:[{name:'Изображения',extensions:['png','jpg','jpeg','webp','bmp']}]});
     if(result.canceled||!result.filePaths.length)return null;
     if(!store||locking)throw new Error('Сначала разблокируйте базу.');
-    const file=result.filePaths[0];if((await fs.promises.stat(file)).size>25*1024*1024)throw new Error('Изображение слишком большое. Максимум — 25 МБ.');
+    const file=result.filePaths[0];if((await fs.promises.stat(file)).size>25*1024*1024)throw new Error('Изображение слишком большое. Максимум - 25 МБ.');
     let image=nativeImage.createFromPath(file);if(image.isEmpty())throw new Error('Не удалось открыть изображение. Выберите PNG, JPEG или WebP.');
     const size=image.getSize(),scale=Math.min(1,2048/Math.max(size.width,size.height));
     if(scale<1)image=image.resize({width:Math.max(1,Math.round(size.width*scale)),height:Math.max(1,Math.round(size.height*scale)),quality:'best'});
@@ -204,7 +204,7 @@ function registerIPC() {
     const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), { title: 'Вставить изображение', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Изображения', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }] });
     if (result.canceled) return [];
     return result.filePaths.map(file => {
-      if (fs.statSync(file).size > 25 * 1024 * 1024) throw new Error('Изображение слишком большое. Максимум — 25 МБ.');
+      if (fs.statSync(file).size > 25 * 1024 * 1024) throw new Error('Изображение слишком большое. Максимум - 25 МБ.');
       let image = nativeImage.createFromPath(file); if (image.isEmpty()) throw new Error('Не удалось открыть изображение.');
       if (image.getSize().width > 1800) image = image.resize({ width: 1800 });
       return { src: image.toDataURL(), alt: path.basename(file) };

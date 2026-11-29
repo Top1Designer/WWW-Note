@@ -63,7 +63,7 @@ async function flush(page) { await page.keyboard.press('Control+s'); await page.
     const canvas = document.createElement('canvas'); canvas.width = 1000; canvas.height = 320;
     const ctx = canvas.getContext('2d'), gradient = ctx.createLinearGradient(0, 0, 1000, 320); gradient.addColorStop(0, '#172b48'); gradient.addColorStop(1, '#294e7a'); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1000, 320);
     ctx.fillStyle = '#468cf0'; ctx.beginPath(); ctx.arc(805, 160, 160, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#97c0ff'; ctx.beginPath(); ctx.arc(805, 160, 88, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#eaf2ff'; ctx.font = '500 40px Segoe UI'; ctx.fillText('Сначала — мысль.', 44, 154); ctx.fillStyle = '#88a7d1'; ctx.font = '22px Segoe UI'; ctx.fillText('Для всего остального будет время.', 46, 196);
+    ctx.fillStyle = '#eaf2ff'; ctx.font = '500 40px Segoe UI'; ctx.fillText('Сначала - мысль.', 44, 154); ctx.fillStyle = '#88a7d1'; ctx.font = '22px Segoe UI'; ctx.fillText('Для всего остального будет время.', 46, 196);
     const blob = await new Promise(resolve => canvas.toBlob(resolve));
     const transfer = new DataTransfer(); transfer.items.add(new File([blob], 'test.png', { type: 'image/png' }));
     document.querySelector('.tiptap').dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: transfer }));

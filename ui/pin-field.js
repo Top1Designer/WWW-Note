@@ -10,7 +10,7 @@ export class PinField {
     this.input.addEventListener('input',()=>this.update());
     this.input.addEventListener('paste',event=>{event.preventDefault();const text=event.clipboardData?.getData('text')||'';if(/^\d+$/.test(text)){const start=this.input.selectionStart??this.value.length,end=this.input.selectionEnd??start;this.value=(this.value.slice(0,start)+text+this.value.slice(end)).slice(0,this.length);}});
   }
-  setLength(length){if(!Number.isInteger(length)||length<4||length>8)throw new Error('Длина PIN — от 4 до 8.');this.length=length;this.element.dataset.length=String(length);this.element.style.setProperty('--pin-length',String(length));this.input.minLength=0;this.input.maxLength=length;this.input.minLength=length;this.input.pattern='[0-9]{'+length+'}';this.dots.replaceChildren(...Array.from({length},()=>{const dot=document.createElement('span');dot.className='pin-dot';return dot;}));this.clear();}
+  setLength(length){if(!Number.isInteger(length)||length<4||length>8)throw new Error('Длина PIN - от 4 до 8.');this.length=length;this.element.dataset.length=String(length);this.element.style.setProperty('--pin-length',String(length));this.input.minLength=0;this.input.maxLength=length;this.input.minLength=length;this.input.pattern='[0-9]{'+length+'}';this.dots.replaceChildren(...Array.from({length},()=>{const dot=document.createElement('span');dot.className='pin-dot';return dot;}));this.clear();}
   get value(){return this.input.value;}
   set value(value){this.input.value=String(value).replace(/\D/g,'').slice(0,this.length);this.update();}
   get complete(){return this.value.length===this.length&&/^\d+$/.test(this.value);}

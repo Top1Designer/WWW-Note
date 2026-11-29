@@ -32,7 +32,7 @@ export function setupExperience(api,editor,options){
   document.addEventListener('pointerdown',e=>{if(!controls.contains(e.target))controls.open=false;});
   for(const event of ['pointerdown','keydown','wheel'])document.addEventListener(event,()=>{if(Date.now()-activityAt>1000){activityAt=Date.now();api.activity();}},{passive:true});
 
-  const goals=dialog('goals-dialog','Цель по словам','<label>Цель для главы<input id="chapter-goal" type="number" min="0" max="1000000" step="100"></label><label>Дневная цель<input id="daily-goal" type="number" min="0" max="1000000" step="100"></label><p>0 — отключить. Дневная цель учитывает чистый прирост слов; отмена уменьшает результат.</p><button class="primary" id="save-goals">Сохранить</button>');
+  const goals=dialog('goals-dialog','Цель по словам','<label>Цель для главы<input id="chapter-goal" type="number" min="0" max="1000000" step="100"></label><label>Дневная цель<input id="daily-goal" type="number" min="0" max="1000000" step="100"></label><p>0 - отключить. Дневная цель учитывает чистый прирост слов; отмена уменьшает результат.</p><button class="primary" id="save-goals">Сохранить</button>');
   const goalButton=document.createElement('button');goalButton.id='goal-progress';goalButton.innerHTML='<span class="goal-label">Цель</span><span class="goal-track"><span></span></span>';document.querySelector('.document-footer').append(goalButton);
   function openGoals(){if(!documentNow())return;controls.open=false;document.querySelector('#chapter-goal').value=documentNow().wordGoal||0;document.querySelector('#daily-goal').value=getState().preferences.dailyGoal||0;goals.showModal();}
   goalButton.onclick=openGoals;document.querySelector('#open-goals').onclick=openGoals;

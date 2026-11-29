@@ -177,7 +177,7 @@ function updateToolbar() {
 }
 function setStatus(text, type = '') { statusElement.className = 'save-status ' + type; statusElement.replaceChildren(Object.assign(document.createElement('span'), {}), document.createTextNode(text)); }
 function toast(message) { const element = $('#toast'); element.textContent = message; element.classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => element.classList.remove('visible'), 3800); }
-function showError(error) { setStatus('Не сохранено — Ctrl S, чтобы повторить', 'error'); toast(error.message || String(error)); }
+function showError(error) { setStatus('Не сохранено - Ctrl S, чтобы повторить', 'error'); toast(error.message || String(error)); }
 function changed() {
   if (loadGuard || !state || (!quickMode && !selected)) return;
   dirty = true; revision++; setStatus('Сохраняем…', 'pending'); updateWordCount(); clearTimeout(timer);
@@ -327,7 +327,7 @@ function insertFiles(files){const job=loadFiles(files);pendingMedia.add(job);con
 async function loadFiles(files) {
   if (!editor.isEditable) return;
   for (const file of files) {
-    if (file.size > 25 * 1024 * 1024) throw new Error('Изображение слишком большое. Максимум — 25 МБ.');
+    if (file.size > 25 * 1024 * 1024) throw new Error('Изображение слишком большое. Максимум - 25 МБ.');
     const src = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Не удалось прочитать изображение.')); reader.readAsDataURL(file); });
     const image = new window.Image(); image.src = src; await image.decode();
     const width = Math.min(1800, image.naturalWidth), height = Math.round(image.naturalHeight * width / image.naturalWidth);
